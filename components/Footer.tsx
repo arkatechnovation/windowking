@@ -184,7 +184,7 @@ export default function Footer() {
           </p>
 
           <p className="text-center text-xs font-semibold text-white/70 md:text-right">
-            Designed & Developed by Jaikvik Technology India Pvt. Ltd.
+            Designed & Developed by Arka Technovation Pvt. Ltd.
           </p>
         </div>
       </div>
