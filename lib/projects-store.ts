@@ -3,6 +3,7 @@ import { cache } from "react";
 import { adminDatabase } from "./mongodb";
 import { projectCategories, type ProjectCategory } from "./projects";
 import type { ProjectSettings } from "./projects-shared";
+import { assertSeoPathsAvailable } from "./seo-store";
 
 type CategoryRecord = { _id: string; project: ProjectCategory; revision: number; createdAt: Date; updatedAt: Date; updatedBy: string; deleted?: boolean; deletedAt?: Date };
 
@@ -29,6 +30,7 @@ export const publicProjectCategories = cache(async () => {
 });
 
 export async function createProjectCategory(project: ProjectCategory, username: string): Promise<ProjectSettings | null> {
+  await assertSeoPathsAvailable([`/projects/${project.slug}`]);
   const db = await adminDatabase();
   try {
     const now = new Date();
@@ -47,6 +49,7 @@ export async function createProjectCategory(project: ProjectCategory, username: 
 }
 
 export async function saveProjectCategory(project: ProjectCategory, revision: number, username: string): Promise<ProjectSettings | null> {
+  await assertSeoPathsAvailable([`/projects/${project.slug}`]);
   const db = await adminDatabase();
   const isDefault = projectCategories.some((entry) => entry.slug === project.slug);
   try {

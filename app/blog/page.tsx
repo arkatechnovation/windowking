@@ -1,17 +1,21 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { seoMetadataForRequest } from "@/lib/seo-metadata";
+import Image from "@/components/SiteImage";
 import Link from "next/link";
 import { ArrowRight, Calendar, Clock } from "lucide-react";
-import { blogPosts } from "@/lib/blogs";
+import { publicBlogSummaries } from "@/lib/blog-store";
+export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export async function generateMetadata() { return seoMetadataForRequest(defaultMetadata); }
+
+const defaultMetadata: Metadata = {
   title: "Blogs | Window King",
   description:
     "Read Window King blogs about uPVC windows, aluminium doors, modern designs, natural light, and home comfort.",
 };
 
-export default function BlogPage() {
-  const [featuredPost, ...posts] = blogPosts;
+export default async function BlogPage() {
+  const [featuredPost, ...posts] = await publicBlogSummaries();
 
   return (
     <main className="bg-[#f7f7f8] pb-16 md:pb-24">
@@ -29,13 +33,13 @@ export default function BlogPage() {
           </p>
         </div>
 
-        <Link
+        {featuredPost && <Link
           href={`/blog/${featuredPost.slug}`}
           className="group grid overflow-hidden rounded-xl border border-[#362A71]/10 bg-white shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl lg:grid-cols-[1.1fr_0.9fr]"
         >
           <div className="relative min-h-[320px] bg-[#f7f7f8]">
             <Image
-              src={featuredPost.image}
+              src={featuredPost.image} unoptimized={featuredPost.image.startsWith("/api/blogs/images/")}
               alt={featuredPost.title}
               fill
               sizes="(min-width: 1024px) 55vw, 100vw"
@@ -57,7 +61,8 @@ export default function BlogPage() {
               Read Blog <ArrowRight size={15} />
             </span>
           </div>
-        </Link>
+        </Link>}
+        {!featuredPost && <p className="py-12 text-gray-500">No blog posts yet. Check back soon.</p>}
 
         <div className="mt-8 grid gap-5 md:grid-cols-3">
           {posts.map((post) => (
@@ -68,7 +73,7 @@ export default function BlogPage() {
             >
               <div className="relative h-56 bg-[#f7f7f8]">
                 <Image
-                  src={post.image}
+                  src={post.image} unoptimized={post.image.startsWith("/api/blogs/images/")}
                   alt={post.title}
                   fill
                   sizes="(min-width: 768px) 33vw, 100vw"

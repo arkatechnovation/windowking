@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { motion, stagger, useAnimate, useInView } from "motion/react";
+import { m as motion, stagger, useAnimate, useInView } from "framer-motion";
 import { useEffect } from "react";
 
 export const TypewriterEffect = ({
@@ -42,7 +42,7 @@ export const TypewriterEffect = ({
         }
       );
     }
-  }, [isInView]);
+  }, [isInView, animate]);
 
   const renderWords = () => {
     return (
@@ -81,9 +81,7 @@ export const TypewriterEffect = ({
         initial={{
           opacity: 0,
         }}
-        animate={{
-          opacity: 1,
-        }}
+        whileInView={{ opacity: 1 }}
         transition={{
           duration: 0.8,
           repeat: Infinity,
@@ -168,9 +166,7 @@ export const TypewriterEffectSmooth = ({
         initial={{
           opacity: 0,
         }}
-        animate={{
-          opacity: 1,
-        }}
+        whileInView={{ opacity: 1 }}
         transition={{
           duration: 0.8,
 

@@ -1,33 +1,41 @@
 "use client";
 
-import React from "react";
+import OptimizedImg from "@/components/OptimizedImg";
+import React, { useEffect, useState } from "react";
+import Image from "@/components/SiteImage";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 
-// --- CLIENTS DATA ---
-const clients = [
-  { name: "Window King", logo: "/windowking.png" },
-  { name: "Window King Private Limited", logo: "/windowking.png" },
-  { name: "uPVC Glass Windows", logo: "/windowking.png" },
-  { name: "Puri Odisha", logo: "/windowking.png" },
-  { name: "Quality Products", logo: "/windowking.png" },
-];
+import { DEFAULT_CLIENT_LOGOS, type PublicClient } from "@/lib/clients-shared";
 
-export default function TrustSections() {
+export default function TrustSections({ initialClients = DEFAULT_CLIENT_LOGOS }: { initialClients?: PublicClient[] }) {
+  const [clients, setClients] = useState<PublicClient[]>(initialClients);
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const response = await fetch("/api/clients", { cache: "no-store", signal: controller.signal });
+        if (response.ok) setClients((await response.json()).clients);
+      } catch { /* Keep the last available client logos. */ }
+    }
+
+    window.addEventListener("focus", load);
+    return () => { controller.abort(); window.removeEventListener("focus", load); };
+  }, []);
   return (
     <div className="bg-white overflow-hidden">
-      
+
       {/* --- SECTION 1: AWARDS & ACCREDITATIONS --- */}
       {/* <section className="mx-auto max-w-7xl px-4 py-10 md:py-10">
         <div className="mb-10 flex flex-col items-start justify-between gap-4 md:mb-12 md:flex-row md:items-center">
-          <motion.h2 
+          <motion.h2
             initial={{ x: -50, opacity: 0 }}
             whileInView={{ x: 0, opacity: 1 }}
             className="text-3xl font-black uppercase tracking-tighter text-[#362A71] sm:text-4xl md:text-5xl"
           >
             Awards & <span className="text-[#F85A21]">Accreditations</span>
           </motion.h2>
-          <motion.button 
+          <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             className="flex items-center gap-2 rounded-full bg-[#362A71] px-8 py-3 font-bold text-white transition-all hover:bg-[#F85A21]"
@@ -51,7 +59,7 @@ export default function TrustSections() {
               </div>
               <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
                 <div className="w-24 h-24 bg-white p-2 rounded-xl shadow-inner flex items-center justify-center">
-                  <img src={award.img} alt={award.title} className="max-w-full h-auto grayscale group-hover:grayscale-0 transition-all" />
+                  <OptimizedImg src={award.img} alt={award.title} className="max-w-full h-auto grayscale group-hover:grayscale-0 transition-all" />
                 </div>
                 <div>
                   <h3 className="font-bold text-[#362A71] text-lg leading-tight">{award.title}</h3>
@@ -67,7 +75,7 @@ export default function TrustSections() {
       <section className="py-20 bg-[#362A71] relative overflow-hidden">
         {/* Background Decorative Element */}
         <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -mr-32 -mt-32 blur-3xl"></div>
-        
+
         <div className="mx-auto mb-12 flex max-w-7xl flex-col items-start justify-between gap-5 px-4 sm:flex-row sm:items-end">
           <div className="text-white">
             <h2 className="text-3xl font-black uppercase tracking-tighter sm:text-4xl">Our <span className="text-[#F85A21]">Clientele</span></h2>
@@ -85,15 +93,19 @@ export default function TrustSections() {
         <div className="relative flex overflow-x-hidden">
           <div className="py-12 animate-marquee flex items-center whitespace-nowrap gap-16">
             {[...clients, ...clients].map((client, i) => (
-              <motion.div 
-                key={i}
+              <motion.div
+                key={`${client.id}-${i < clients.length ? "original" : "copy"}`}
+                aria-hidden={i >= clients.length ? true : undefined}
                 whileHover={{ scale: 1.1 }}
                 className="group mx-4 flex h-28 w-44 flex-shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white p-5 shadow-xl shadow-black/10 backdrop-blur-sm sm:h-32 sm:w-52"
               >
-                <img 
-                  src={client.logo} 
-                  alt={client.name} 
-                  className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105" 
+                <Image
+                  src={client.logo}
+                  alt={i < clients.length ? "Client logo" : ""}
+                  width={208}
+                  height={128}
+                  unoptimized
+                  className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
                 />
               </motion.div>
             ))}

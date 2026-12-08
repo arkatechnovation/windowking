@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { seoMetadataForRequest } from "@/lib/seo-metadata";
 
-export const metadata: Metadata = {
+export async function generateMetadata() { return seoMetadataForRequest(defaultMetadata); }
+
+const defaultMetadata: Metadata = {
   title: "Terms And Conditions",
   description: "Read Window King's website terms and conditions for use of services, quotations, orders, warranties, and support.",
 };

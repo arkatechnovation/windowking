@@ -1,8 +1,13 @@
 "use client";
+import "@photo-sphere-viewer/core/index.css";
 
+import OptimizedImg from "@/components/OptimizedImg";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { RotateCcw, X } from "lucide-react";
+import { imageSrc } from "@/lib/image-assets";
+import PanoramaToolbar from "./PanoramaToolbar";
+import type { PanoramaRenderer } from "@/lib/panorama-renderer";
 
 type Room = {
   name: string;
@@ -54,9 +59,12 @@ export default function VirtualTourPage() {
                     : "border-white/20 hover:border-white/70"
                 }`}
               >
-                <img
+                <OptimizedImg
                   src={room.thumb}
                   alt={`${room.name} panorama thumbnail`}
+                  sizes="176px"
+                  loading="eager"
+                  fetchPriority="high"
                   className="h-full w-full object-cover"
                   onError={(event) => {
                     event.currentTarget.style.display = "none";
@@ -77,50 +85,36 @@ export default function VirtualTourPage() {
 
 function PanoramaViewer({ room }: { room: Room }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const viewerRef = useRef<import("@photo-sphere-viewer/core").Viewer | null>(
-    null
-  );
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const viewerRef = useRef<PanoramaRenderer | null>(null);
+  const [zoom, setZoom] = useState(5);
+  const [canvasKey, setCanvasKey] = useState(0);
+  const workerAllowed = useRef(true);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let isMounted = true;
+    const controller = new AbortController();
 
     const setupViewer = async () => {
-      if (!containerRef.current) return;
+      if (!canvasRef.current) return;
 
       setIsLoading(true);
       setError("");
 
       try {
-        const { Viewer } = await import("@photo-sphere-viewer/core");
+        const { createPanorama } = await import("@/lib/panorama-renderer");
 
-        if (!isMounted || !containerRef.current) return;
+        if (!isMounted || !canvasRef.current) return;
 
         viewerRef.current?.destroy();
-        viewerRef.current = new Viewer({
-          container: containerRef.current,
-          panorama: room.panorama,
-          caption: room.name,
-          loadingImg: "/windowking.png",
-          mousewheel: true,
-          navbar: ["zoom", "move", "fullscreen"],
-          defaultZoomLvl: 5,
-        });
-
-        viewerRef.current.addEventListener("panorama-loaded", () => {
-          if (isMounted) setIsLoading(false);
-        });
-
-        viewerRef.current.addEventListener("panorama-error", () => {
-          if (!isMounted) return;
-          setIsLoading(false);
-          setError(
-            `${room.name} panorama is not available yet. Add a 2:1 equirectangular image at ${room.panorama}.`
-          );
-        });
-      } catch {
+        const renderer = await createPanorama(canvasRef.current, imageSrc(room.panorama), { signal: controller.signal, preferWorker: workerAllowed.current, onZoom: (value) => { if (isMounted) setZoom(value); }, onError: () => { if (isMounted) setError("Unable to load the 360 viewer. Please try again later."); } });
+        if (!isMounted) { renderer.destroy(); return; }
+        viewerRef.current = renderer; setZoom(5); setIsLoading(false);
+      } catch (cause) {
         if (!isMounted) return;
+        if (cause instanceof Error && cause.name === "WorkerPanoramaUnavailable" && workerAllowed.current) { workerAllowed.current = false; setCanvasKey((key) => key + 1); return; }
         setIsLoading(false);
         setError("Unable to load the 360 viewer. Please try again later.");
       }
@@ -130,14 +124,18 @@ function PanoramaViewer({ room }: { room: Room }) {
 
     return () => {
       isMounted = false;
+      controller.abort();
       viewerRef.current?.destroy();
       viewerRef.current = null;
     };
-  }, [room]);
+  }, [room, canvasKey]);
 
   return (
     <div className="relative h-full w-full">
-      <div ref={containerRef} className="h-full w-full" />
+      <div ref={containerRef} className="psv-container h-full w-full">
+        <canvas key={canvasKey} ref={canvasRef} className="psv-canvas-container block h-full w-full touch-none" style={{ width: "100%", height: "100%", cursor: "move", opacity: isLoading ? 0 : 1 }} aria-label={`${room.name} interactive panorama`} />
+        {!isLoading && !error && <PanoramaToolbar renderer={viewerRef} container={containerRef} zoom={zoom} />}
+      </div>
 
       {isLoading && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#090614]">

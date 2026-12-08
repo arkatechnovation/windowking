@@ -1,0 +1,1034 @@
+{
+  "/images/banner/banner1.png": {
+    "src": "/images/banner/banner1.webp",
+    "width": 1476,
+    "height": 680,
+    "bytes": 96838,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/banner/banner1-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/banner/banner1-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/banner/banner1-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/banner/banner1-960w.webp"
+      },
+      {
+        "width": 1280,
+        "src": "/images/banner/banner1-1280w.webp"
+      }
+    ]
+  },
+  "/images/banner/banner2.png": {
+    "src": "/images/banner/banner2.webp",
+    "width": 1477,
+    "height": 680,
+    "bytes": 87118,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/banner/banner2-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/banner/banner2-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/banner/banner2-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/banner/banner2-960w.webp"
+      },
+      {
+        "width": 1280,
+        "src": "/images/banner/banner2-1280w.webp"
+      }
+    ]
+  },
+  "/images/banner/banner3.png": {
+    "src": "/images/banner/banner3.webp",
+    "width": 1291,
+    "height": 595,
+    "bytes": 97260,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/banner/banner3-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/banner/banner3-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/banner/banner3-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/banner/banner3-960w.webp"
+      },
+      {
+        "width": 1280,
+        "src": "/images/banner/banner3-1280w.webp"
+      }
+    ]
+  },
+  "/images/banner/banner4.png": {
+    "src": "/images/banner/banner4.webp",
+    "width": 1853,
+    "height": 849,
+    "bytes": 94840,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/banner/banner4-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/banner/banner4-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/banner/banner4-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/banner/banner4-960w.webp"
+      },
+      {
+        "width": 1280,
+        "src": "/images/banner/banner4-1280w.webp"
+      }
+    ]
+  },
+  "/images/home-page-img/quality.png": {
+    "src": "/images/home-page-img/quality.webp",
+    "width": 1003,
+    "height": 1003,
+    "bytes": 98136,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/home-page-img/quality-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/home-page-img/quality-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/home-page-img/quality-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/home-page-img/quality-960w.webp"
+      }
+    ]
+  },
+  "/images/home-page-img/quality3.png": {
+    "src": "/images/home-page-img/quality3.webp",
+    "width": 1254,
+    "height": 1254,
+    "bytes": 99766,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/home-page-img/quality3-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/home-page-img/quality3-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/home-page-img/quality3-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/home-page-img/quality3-960w.webp"
+      }
+    ]
+  },
+  "/images/home-page-img/quality4.png": {
+    "src": "/images/home-page-img/quality4.webp",
+    "width": 1405,
+    "height": 696,
+    "bytes": 99330,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/home-page-img/quality4-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/home-page-img/quality4-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/home-page-img/quality4-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/home-page-img/quality4-960w.webp"
+      },
+      {
+        "width": 1280,
+        "src": "/images/home-page-img/quality4-1280w.webp"
+      }
+    ]
+  },
+  "/images/home-page-img/quality5.png": {
+    "src": "/images/home-page-img/quality5.webp",
+    "width": 984,
+    "height": 1022,
+    "bytes": 87368,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/home-page-img/quality5-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/home-page-img/quality5-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/home-page-img/quality5-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/home-page-img/quality5-960w.webp"
+      }
+    ]
+  },
+  "/images/istockphoto-547134212-612x612.jpg": {
+    "src": "/images/istockphoto-547134212-612x612.webp",
+    "width": 612,
+    "height": 442,
+    "bytes": 80474,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/istockphoto-547134212-612x612-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/istockphoto-547134212-612x612-320w.webp"
+      }
+    ]
+  },
+  "/images/laptop-img.png": {
+    "src": "/images/laptop-img.webp",
+    "width": 1024,
+    "height": 585,
+    "bytes": 34048,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/laptop-img-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/laptop-img-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/laptop-img-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/laptop-img-960w.webp"
+      }
+    ]
+  },
+  "/images/logo/logo.jpeg": {
+    "src": "/images/logo/logo.webp",
+    "width": 500,
+    "height": 500,
+    "bytes": 54192,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/logo/logo-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/logo/logo-320w.webp"
+      }
+    ]
+  },
+  "/images/our-masterpieces/master1.png": {
+    "src": "/images/our-masterpieces/master1.webp",
+    "width": 857,
+    "height": 580,
+    "bytes": 85408,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/our-masterpieces/master1-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/our-masterpieces/master1-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/our-masterpieces/master1-640w.webp"
+      }
+    ]
+  },
+  "/images/our-masterpieces/master2.png": {
+    "src": "/images/our-masterpieces/master2.webp",
+    "width": 1117,
+    "height": 745,
+    "bytes": 99514,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/our-masterpieces/master2-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/our-masterpieces/master2-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/our-masterpieces/master2-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/our-masterpieces/master2-960w.webp"
+      }
+    ]
+  },
+  "/images/our-masterpieces/master3.png": {
+    "src": "/images/our-masterpieces/master3.webp",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 76638,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/our-masterpieces/master3-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/our-masterpieces/master3-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/our-masterpieces/master3-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/our-masterpieces/master3-960w.webp"
+      },
+      {
+        "width": 1280,
+        "src": "/images/our-masterpieces/master3-1280w.webp"
+      }
+    ]
+  },
+  "/images/our-masterpieces/masterpiece4.png": {
+    "src": "/images/our-masterpieces/masterpiece4.webp",
+    "width": 2200,
+    "height": 715,
+    "bytes": 78618,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/our-masterpieces/masterpiece4-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/our-masterpieces/masterpiece4-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/our-masterpieces/masterpiece4-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/our-masterpieces/masterpiece4-960w.webp"
+      },
+      {
+        "width": 1280,
+        "src": "/images/our-masterpieces/masterpiece4-1280w.webp"
+      },
+      {
+        "width": 1920,
+        "src": "/images/our-masterpieces/masterpiece4-1920w.webp"
+      }
+    ]
+  },
+  "/images/our-masterpieces/masterslide2.png": {
+    "src": "/images/our-masterpieces/masterslide2.webp",
+    "width": 1058,
+    "height": 424,
+    "bytes": 86354,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/our-masterpieces/masterslide2-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/our-masterpieces/masterslide2-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/our-masterpieces/masterslide2-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/our-masterpieces/masterslide2-960w.webp"
+      }
+    ]
+  },
+  "/images/our-masterpieces/masterslide4.png": {
+    "src": "/images/our-masterpieces/masterslide4.webp",
+    "width": 1554,
+    "height": 623,
+    "bytes": 99832,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/our-masterpieces/masterslide4-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/our-masterpieces/masterslide4-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/our-masterpieces/masterslide4-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/our-masterpieces/masterslide4-960w.webp"
+      },
+      {
+        "width": 1280,
+        "src": "/images/our-masterpieces/masterslide4-1280w.webp"
+      }
+    ]
+  },
+  "/images/our-masterpieces/masterslider3.png": {
+    "src": "/images/our-masterpieces/masterslider3.webp",
+    "width": 1585,
+    "height": 634,
+    "bytes": 98982,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/our-masterpieces/masterslider3-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/our-masterpieces/masterslider3-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/our-masterpieces/masterslider3-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/our-masterpieces/masterslider3-960w.webp"
+      },
+      {
+        "width": 1280,
+        "src": "/images/our-masterpieces/masterslider3-1280w.webp"
+      }
+    ]
+  },
+  "/images/pexels-pixabay-247763.jpg": {
+    "src": "/images/pexels-pixabay-247763.webp",
+    "width": 1331,
+    "height": 888,
+    "bytes": 85806,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/pexels-pixabay-247763-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/pexels-pixabay-247763-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/pexels-pixabay-247763-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/pexels-pixabay-247763-960w.webp"
+      },
+      {
+        "width": 1280,
+        "src": "/images/pexels-pixabay-247763-1280w.webp"
+      }
+    ]
+  },
+  "/images/window.png": {
+    "src": "/images/window.webp",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 20936,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/window-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/window-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/window-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/window-960w.webp"
+      }
+    ]
+  },
+  "/panoramas/hotel-room.jpg": {
+    "src": "/panoramas/hotel-room.webp",
+    "width": 4096,
+    "height": 2048,
+    "bytes": 218254,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/panoramas/hotel-room-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/panoramas/hotel-room-320w.webp"
+      }
+    ]
+  },
+  "/window-king-logo.png": {
+    "src": "/window-king-logo.webp",
+    "width": 699,
+    "height": 380,
+    "bytes": 65260,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/window-king-logo-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/window-king-logo-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/window-king-logo-640w.webp"
+      }
+    ]
+  },
+  "/windowking-clean.png": {
+    "src": "/windowking-clean.webp",
+    "width": 1089,
+    "height": 590,
+    "bytes": 46692,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/windowking-clean-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/windowking-clean-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/windowking-clean-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/windowking-clean-960w.webp"
+      }
+    ]
+  },
+  "/windowking.png": {
+    "src": "/windowking.webp",
+    "width": 1254,
+    "height": 1254,
+    "bytes": 72084,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/windowking-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/windowking-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/windowking-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/windowking-960w.webp"
+      }
+    ]
+  },
+  "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1000": {
+    "src": "/images/remote/c575fea067f5854b.webp",
+    "width": 1000,
+    "height": 667,
+    "bytes": 87150,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/remote/c575fea067f5854b-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/remote/c575fea067f5854b-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/remote/c575fea067f5854b-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/remote/c575fea067f5854b-960w.webp"
+      }
+    ]
+  },
+  "https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?q=80&w=1000": {
+    "src": "/images/remote/6d2a05915ce2fd24.webp",
+    "width": 1000,
+    "height": 667,
+    "bytes": 76262,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/remote/6d2a05915ce2fd24-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/remote/6d2a05915ce2fd24-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/remote/6d2a05915ce2fd24-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/remote/6d2a05915ce2fd24-960w.webp"
+      }
+    ]
+  },
+  "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?q=80&w=1000": {
+    "src": "/images/remote/8bc92f68c2b8701b.webp",
+    "width": 1000,
+    "height": 750,
+    "bytes": 77100,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/remote/8bc92f68c2b8701b-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/remote/8bc92f68c2b8701b-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/remote/8bc92f68c2b8701b-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/remote/8bc92f68c2b8701b-960w.webp"
+      }
+    ]
+  },
+  "https://images.unsplash.com/photo-1600573472591-ee6b68d14c68?q=80&w=1000": {
+    "src": "/images/remote/f93328a7f1e3621b.webp",
+    "width": 1000,
+    "height": 667,
+    "bytes": 87954,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/remote/f93328a7f1e3621b-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/remote/f93328a7f1e3621b-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/remote/f93328a7f1e3621b-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/remote/f93328a7f1e3621b-960w.webp"
+      }
+    ]
+  },
+  "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?q=80&w=1000": {
+    "src": "/images/remote/17202dff5f6fbc54.webp",
+    "width": 1000,
+    "height": 839,
+    "bytes": 98816,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/remote/17202dff5f6fbc54-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/remote/17202dff5f6fbc54-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/remote/17202dff5f6fbc54-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/remote/17202dff5f6fbc54-960w.webp"
+      }
+    ]
+  },
+  "https://images.unsplash.com/photo-1600585154526-990dced4db0d?q=80&w=1000": {
+    "src": "/images/remote/efbf21bb9656a353.webp",
+    "width": 800,
+    "height": 1200,
+    "bytes": 89468,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/remote/efbf21bb9656a353-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/remote/efbf21bb9656a353-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/remote/efbf21bb9656a353-640w.webp"
+      }
+    ]
+  },
+  "https://images.unsplash.com/photo-1600121848594-d8644e57abab?q=80&w=1000": {
+    "src": "/images/remote/2c04670502cf22ea.webp",
+    "width": 1000,
+    "height": 667,
+    "bytes": 65906,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/remote/2c04670502cf22ea-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/remote/2c04670502cf22ea-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/remote/2c04670502cf22ea-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/remote/2c04670502cf22ea-960w.webp"
+      }
+    ]
+  },
+  "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=1000": {
+    "src": "/images/remote/421cd2c1a8c83af0.webp",
+    "width": 1000,
+    "height": 667,
+    "bytes": 64594,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/remote/421cd2c1a8c83af0-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/remote/421cd2c1a8c83af0-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/remote/421cd2c1a8c83af0-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/remote/421cd2c1a8c83af0-960w.webp"
+      }
+    ]
+  },
+  "https://png.pngtree.com/png-clipart/20231011/original/pngtree-isolated-3d-rendering-of-a-modern-window-for-home-png-image_13294342.png": {
+    "src": "/images/remote/35eedf6ed3fc83fa.webp",
+    "width": 1200,
+    "height": 1200,
+    "bytes": 54618,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/remote/35eedf6ed3fc83fa-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/remote/35eedf6ed3fc83fa-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/remote/35eedf6ed3fc83fa-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/remote/35eedf6ed3fc83fa-960w.webp"
+      }
+    ]
+  },
+  "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT19QygKp4-ahFYNF74U0sjxLaB697DcsyswQ&s": {
+    "src": "/images/remote/dcc5c93e7fe4a713.webp",
+    "width": 225,
+    "height": 225,
+    "bytes": 11730,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/remote/dcc5c93e7fe4a713-160w.webp"
+      }
+    ]
+  },
+  "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT8Q2pKCdv-lqpX209SnugxCYl90SJmBenVCA&s": {
+    "src": "/images/remote/006e41e94511a379.webp",
+    "width": 230,
+    "height": 219,
+    "bytes": 12346,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/remote/006e41e94511a379-160w.webp"
+      }
+    ]
+  },
+  "https://img.interiorcompany.com/interior/webproduct/776638684132852600337.png?aio=w-768;": {
+    "src": "/images/remote/e7e877cdd11a3644.webp",
+    "width": 768,
+    "height": 768,
+    "bytes": 56354,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/remote/e7e877cdd11a3644-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/remote/e7e877cdd11a3644-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/remote/e7e877cdd11a3644-640w.webp"
+      }
+    ]
+  },
+  "https://i.pinimg.com/736x/43/e2/bc/43e2bc41c54b686b9af6383546761355.jpg": {
+    "src": "/images/remote/b90abb847a1684fd.webp",
+    "width": 735,
+    "height": 472,
+    "bytes": 25806,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/remote/b90abb847a1684fd-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/remote/b90abb847a1684fd-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/remote/b90abb847a1684fd-640w.webp"
+      }
+    ]
+  },
+  "https://images.unsplash.com/photo-1560250097-0b93528c311a": {
+    "src": "/images/remote/99f6c05ad988ab25.webp",
+    "width": 1280,
+    "height": 1920,
+    "bytes": 64386,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/remote/99f6c05ad988ab25-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/remote/99f6c05ad988ab25-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/remote/99f6c05ad988ab25-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/remote/99f6c05ad988ab25-960w.webp"
+      }
+    ]
+  },
+  "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&q=80": {
+    "src": "/images/remote/6c171c724dea1bc6.webp",
+    "width": 1600,
+    "height": 1067,
+    "bytes": 80830,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/remote/6c171c724dea1bc6-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/remote/6c171c724dea1bc6-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/remote/6c171c724dea1bc6-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/remote/6c171c724dea1bc6-960w.webp"
+      },
+      {
+        "width": 1280,
+        "src": "/images/remote/6c171c724dea1bc6-1280w.webp"
+      }
+    ]
+  },
+  "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0": {
+    "src": "/images/remote/9344ff7a8ca44d4a.webp",
+    "width": 1245,
+    "height": 934,
+    "bytes": 87022,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/remote/9344ff7a8ca44d4a-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/remote/9344ff7a8ca44d4a-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/remote/9344ff7a8ca44d4a-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/remote/9344ff7a8ca44d4a-960w.webp"
+      }
+    ]
+  },
+  "https://images.unsplash.com/photo-1600566752355-35792bedcfea": {
+    "src": "/images/remote/5bf785d9d82f5d32.webp",
+    "width": 1280,
+    "height": 1920,
+    "bytes": 63904,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/remote/5bf785d9d82f5d32-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/remote/5bf785d9d82f5d32-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/remote/5bf785d9d82f5d32-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/remote/5bf785d9d82f5d32-960w.webp"
+      }
+    ]
+  },
+  "https://www.shutterstock.com/shutterstock/photos/2650288739/display_1500/stock-photo-create-a-realistic-image-of-a-middle-aged-indian-male-small-business-owner-sitting-at-the-counter-2650288739.jpg": {
+    "src": "/images/remote/ee409824ae38a2e2.webp",
+    "width": 1280,
+    "height": 896,
+    "bytes": 68294,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/remote/ee409824ae38a2e2-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/remote/ee409824ae38a2e2-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/remote/ee409824ae38a2e2-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/remote/ee409824ae38a2e2-960w.webp"
+      }
+    ]
+  },
+  "https://www.shutterstock.com/shutterstock/photos/2635448943/display_1500/stock-photo-contemporary-indian-woman-about-years-old-dressed-in-western-outfit-real-image-style-2635448943.jpg": {
+    "src": "/images/remote/312daad7a93deb71.webp",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 65096,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/remote/312daad7a93deb71-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/remote/312daad7a93deb71-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/remote/312daad7a93deb71-640w.webp"
+      },
+      {
+        "width": 960,
+        "src": "/images/remote/312daad7a93deb71-960w.webp"
+      }
+    ]
+  },
+  "https://www.shutterstock.com/shutterstock/photos/2679055915/display_1500/stock-photo-the-image-shows-a-confident-sri-lankan-male-it-professional-standing-in-a-solid-white-background-2679055915.jpg": {
+    "src": "/images/remote/5f40bb551d8ae1ee.webp",
+    "width": 896,
+    "height": 1280,
+    "bytes": 68844,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/images/remote/5f40bb551d8ae1ee-160w.webp"
+      },
+      {
+        "width": 320,
+        "src": "/images/remote/5f40bb551d8ae1ee-320w.webp"
+      },
+      {
+        "width": 640,
+        "src": "/images/remote/5f40bb551d8ae1ee-640w.webp"
+      }
+    ]
+  }
+}

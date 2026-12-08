@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
-import { motion } from "framer-motion";
+import Image from "@/components/SiteImage";
+import { m as motion } from "framer-motion";
 import { Quote } from "lucide-react";
 
 export default function MentorSection() {

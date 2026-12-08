@@ -2,6 +2,7 @@ import "server-only";
 import sharp from "sharp";
 import { Binary, ObjectId } from "mongodb";
 import { adminDatabase } from "./mongodb";
+import { compressWebp } from "./image-compression.mjs";
 
 type ProjectImage = { _id: ObjectId; data: Binary; createdAt: Date; createdBy: string };
 export class ProjectImageError extends Error {
@@ -31,8 +32,7 @@ export async function uploadImageAsset(request: Request, username: string, optio
     const image = sharp(source, { limitInputPixels: 24_000_000, animated: false });
     const metadata = await image.metadata();
     if (!["png", "jpeg", "webp"].includes(metadata.format || "") || (metadata.pages || 1) > 1) throw new Error("Unsupported image");
-    data = await image.rotate().resize({ width: 2560, height: 1920, fit: "inside", withoutEnlargement: true }).webp({ quality: 90 }).toBuffer();
-    if (data.length > 5 * 1024 * 1024) throw new Error("Processed file too large");
+    data = await compressWebp(source);
   } catch { throw new ProjectImageError("Use a valid, non-animated image up to 24 megapixels."); }
   const db = await adminDatabase();
   const id = new ObjectId();

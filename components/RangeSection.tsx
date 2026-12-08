@@ -1,6 +1,7 @@
 "use client";
+import OptimizedImg from "@/components/OptimizedImg";
 import React from "react";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useCatalog } from "./CatalogProvider";
@@ -11,16 +12,16 @@ export default function RangeSection() {
   return (
     <section className="my-6 flex w-full items-center overflow-hidden bg-white py-10 md:my-10 md:min-h-[80vh] md:py-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 relative w-full">
-        
+
         {/* Decorative Text - Subtle Light Version */}
         <div className="absolute top-0 right-0 text-[8rem] lg:text-[10rem] font-black text-gray-100 select-none -z-0 leading-none tracking-tighter hidden md:block">
           RANGE
         </div>
 
         <div className="flex flex-col lg:flex-row-reverse items-center justify-center gap-8 lg:gap-0 relative z-10">
-          
+
           {/* Right Side: Image Layer */}
-          <motion.div 
+          <motion.div
             className="w-full lg:w-7/12 relative group"
             initial={{ opacity: 0, scale: 0.95, x: 50 }}
             whileInView={{ opacity: 1, scale: 1, x: 0 }}
@@ -28,10 +29,10 @@ export default function RangeSection() {
             viewport={{ once: false, amount: 0.3 }}
           >
             <div className="overflow-hidden rounded-2xl bg-gray-50 p-2 shadow-xl md:rounded-3xl md:p-4">
-              <img 
-                src="/images/window.png" 
-                alt="Range" 
-                className="h-[260px] w-full rounded-xl object-cover transition-transform duration-700 group-hover:scale-105 sm:h-[320px] md:h-[400px] md:rounded-2xl lg:h-[480px]" 
+              <OptimizedImg
+                src="/images/window.png"
+                alt="Range"
+                className="h-[260px] w-full rounded-xl object-cover transition-transform duration-700 group-hover:scale-105 sm:h-[320px] md:h-[400px] md:rounded-2xl lg:h-[480px]"
               />
             </div>
             <div className="absolute -bottom-4 right-3 rounded-2xl bg-[#F85A21] p-4 text-white shadow-xl z-20 sm:-right-2 md:-bottom-6 md:-right-6 md:p-8">
@@ -41,7 +42,7 @@ export default function RangeSection() {
           </motion.div>
 
           {/* Left Side: Light Content Box */}
-          <motion.div 
+          <motion.div
             className="z-10 flex w-full flex-col justify-center rounded-2xl border border-gray-100 bg-white p-5 shadow-2xl sm:p-6 md:rounded-3xl md:p-12 lg:-mr-20 lg:w-5/12"
             initial={{ opacity: 0, x: -50 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -51,12 +52,12 @@ export default function RangeSection() {
             <span className="text-[#F85A21] font-bold tracking-[0.2em] uppercase mb-3 text-xs md:text-sm">
               Premium Collection
             </span>
-            
+
             <h2 className="mb-4 text-3xl font-black leading-tight text-[#362A71] sm:text-4xl md:text-5xl">
               Product Range <br />
               <span className="text-2xl font-light italic text-gray-400 sm:text-3xl md:text-3xl">Windows & Doors</span>
             </h2>
-            
+
             <p className="text-gray-500 mb-8 leading-relaxed text-sm md:text-base">
               Explore Window King uPVC Window and Door Series along with
               Aluminium Window and Door Series for home, office, and commercial
@@ -66,9 +67,10 @@ export default function RangeSection() {
             <div className="grid grid-cols-1 gap-4 mb-8">
               {categories.map((cat) => (
                 <Link key={cat.title} href={cat.href} className="group grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-gray-100 p-3 transition-all hover:border-[#F85A21] hover:bg-[#F85A21]/5 sm:grid-cols-[84px_minmax(0,1fr)_auto] sm:gap-4">
-                  <img
+                  <OptimizedImg
                     src={cat.image}
                     alt={cat.title}
+                    sizes="84px"
                     className="h-16 w-16 rounded-lg object-cover sm:h-20 sm:w-20"
                   />
                   <div className="min-w-0">

@@ -1,7 +1,8 @@
 "use client";
+import OptimizedImg from "@/components/OptimizedImg";
 import React from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 export const MenuItem = ({
@@ -19,15 +20,14 @@ export const MenuItem = ({
 }) => {
   return (
     <div onMouseEnter={() => setActive(item)} className="relative">
-      <motion.p
-        transition={{ duration: 0.3 }}
+      <p
         className={cn(
           "cursor-pointer whitespace-nowrap font-bold transition-colors duration-200 hover:text-[#F85A21]",
           transparent ? "text-white" : "text-[#362A71]"
         )}
       >
         {item}
-      </motion.p>
+      </p>
       {active === item && (
         <motion.div
           initial={{ opacity: 0, y: 8 }}
@@ -102,7 +102,7 @@ export const ProductItem = ({
     >
       {hasLinkedItems ? (
         <Link href={href} className="block">
-          <img
+          <OptimizedImg
             src={src}
             width={180}
             height={110}
@@ -111,7 +111,7 @@ export const ProductItem = ({
           />
         </Link>
       ) : (
-        <img
+        <OptimizedImg
           src={src}
           width={180}
           height={110}

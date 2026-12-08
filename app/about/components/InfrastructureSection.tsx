@@ -1,26 +1,26 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
-import { motion, Variants } from "framer-motion";
+import Image from "@/components/SiteImage";
+import { m as motion, Variants } from "framer-motion";
 import { Settings, Users, Heart, CheckCircle2, Warehouse } from "lucide-react";
 
 export default function InfrastructureSection() {
   // Reveal Variants: Isme clipPath hataya gaya hai taaki image hide na ho
   const revealVariants: Variants = {
-    hidden: { 
+    hidden: {
       opacity: 0,
       scale: 0.95,
       y: 20
     },
-    visible: { 
+    visible: {
       opacity: 1,
       scale: 1,
       y: 0,
-      transition: { 
-        duration: 0.8, 
+      transition: {
+        duration: 0.8,
         ease: [0.16, 1, 0.3, 1] // Custom ease for premium feel
-      } 
+      }
     }
   };
 
@@ -32,20 +32,20 @@ export default function InfrastructureSection() {
       </div>
 
       <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-2 lg:gap-20">
-        
+
         {/* Left Side: Image Frame */}
         <div className="relative group">
-          <motion.div 
+          <motion.div
             variants={revealVariants}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: false, amount: 0.2 }}
             className="relative h-[320px] min-h-[320px] w-full border-[10px] border-[#362A71]/5 bg-white p-2 shadow-xl sm:h-[400px] md:h-[550px] md:min-h-[400px] md:border-[15px] md:p-3"
           >
-           <Image 
-  src="/images/pexels-pixabay-247763.jpg" 
-  alt="Window King Factory Machinery" 
-  fill 
+           <Image
+  src="/images/pexels-pixabay-247763.jpg"
+  alt="Window King Factory Machinery"
+  fill
   priority
   className="object-cover rounded-sm"
 />
@@ -54,7 +54,7 @@ export default function InfrastructureSection() {
           </motion.div>
 
           {/* Floating Badge */}
-          <motion.div 
+          <motion.div
             initial={{ scale: 0 }}
             whileInView={{ scale: 1 }}
             className="absolute -bottom-8 right-4 z-20 bg-[#F85A21] p-5 text-white shadow-2xl md:-bottom-10 md:-right-10 md:p-8"
@@ -95,7 +95,7 @@ export default function InfrastructureSection() {
 
 function InfoPoint({ icon, title, desc, idx }: { icon: React.ReactNode; title: string; desc: string; idx: number }) {
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0, x: 20 }}
       whileInView={{ opacity: 1, x: 0 }}
       transition={{ delay: idx * 0.1 }}

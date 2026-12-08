@@ -1,23 +1,26 @@
 "use client";
 
+import OptimizedImg from "@/components/OptimizedImg";
+import { imageSrc } from "@/lib/image-assets";
 import React from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { Calendar } from "lucide-react";
-import { blogPosts } from "@/lib/blogs";
+import { useBlogs } from "./BlogProvider";
+import type { BlogSummary } from "@/lib/blog-shared";
 
-const MotionLink = motion(Link);
+const MotionLink = motion.create(Link);
 
-export default function BlogSection() {
-  const [featuredPost, ...sidePosts] = blogPosts;
+export default function BlogSection({ initialPosts }: { initialPosts: BlogSummary[] }) {
+  const [featuredPost, ...sidePosts] = (useBlogs() ?? initialPosts).slice(0, 4);
 
   return (
     <section className="bg-[#F5F7FA] py-14 md:py-20">
       <div className="max-w-7xl mx-auto px-4">
-        
+
         {/* Header Section */}
         <div className="mb-10 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-          <motion.h2 
+          <motion.h2
             initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
             className="text-3xl font-black uppercase tracking-tighter text-[#362A71] sm:text-4xl md:text-5xl"
@@ -33,21 +36,21 @@ export default function BlogSection() {
           </MotionLink>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          
+        {featuredPost ? <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
           {/* LEFT: Featured Large Post */}
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             className="lg:col-span-5 bg-white rounded-xl border border-blue-100 overflow-hidden shadow-sm flex flex-col"
           >
             <div className="h-56 overflow-hidden sm:h-64">
-                 <motion.img 
+                 <motion.img loading="lazy" decoding="async"
                 whileHover={{ scale: 1.05 }}
                 transition={{ duration: 0.5 }}
-                src={featuredPost.image}
-                className="w-full h-full object-cover" 
-                alt="blog" 
+                src={imageSrc(featuredPost.image)}
+                className="w-full h-full object-cover"
+                alt="blog"
                />
             </div>
             <div className="flex flex-grow flex-col p-6 md:p-8">
@@ -65,6 +68,7 @@ export default function BlogSection() {
                 className="self-start rounded bg-[#009EDB] px-6 py-2 text-xs font-bold uppercase text-white transition-colors hover:bg-[#F85A21]"
               >
                 Read More
+                <span className="sr-only">: {featuredPost.title}</span>
               </Link>
             </div>
           </motion.div>
@@ -82,7 +86,7 @@ export default function BlogSection() {
                 className="group cursor-pointer overflow-hidden rounded-xl border border-blue-100 bg-white shadow-sm"
               >
                 <div className="h-44 overflow-hidden relative">
-                  <img src={post.image} alt={post.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                  <OptimizedImg src={post.image} alt={post.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                   <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors"></div>
                 </div>
                 <div className="p-5">
@@ -97,7 +101,7 @@ export default function BlogSection() {
             ))}
           </div>
 
-        </div>
+        </div> : <p className="py-10 text-gray-500">No blog posts yet. Check back soon.</p>}
       </div>
     </section>
   );

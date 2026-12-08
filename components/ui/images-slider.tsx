@@ -1,6 +1,7 @@
 "use client";
+import { imageSrc } from "@/lib/image-assets";
 import { cn } from "@/lib/utils";
-import { motion, AnimatePresence, Variants } from "framer-motion"; // Variants import kiya
+import { m as motion, AnimatePresence, Variants } from "framer-motion"; // Variants import kiya
 import React, { useEffect, useState, useCallback } from "react";
 
 export const ImagesSlider = ({
@@ -112,9 +113,9 @@ export const ImagesSlider = ({
     >
       {areImagesLoaded && (
         <AnimatePresence mode="wait">
-          <motion.img
+          <motion.img loading="lazy" decoding="async"
             key={currentIndex}
-            src={loadedImages[currentIndex]}
+            src={imageSrc(loadedImages[currentIndex])}
             initial="initial"
             animate="visible"
             exit="exit"

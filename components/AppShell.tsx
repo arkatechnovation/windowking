@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useSitePathname } from "./SeoRoutesProvider";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import CookieConsent from "@/components/CookieConsent";
@@ -8,28 +8,35 @@ import NonHomeBanner from "@/components/NonHomeBanner";
 import FloatingWhatsapp from "@/components/FloatingWhatsapp";
 import ProjectCategoriesProvider from "@/components/ProjectCategoriesProvider";
 import CatalogProvider from "@/components/CatalogProvider";
+import BlogProvider from "@/components/BlogProvider";
+import type { SiteShellData } from "@/lib/site-shell-data";
+import { LazyMotion, domAnimation } from "framer-motion";
 
-export default function AppShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+export default function AppShell({ children, initialData }: { children: React.ReactNode; initialData: SiteShellData | null }) {
+  const pathname = useSitePathname();
   const isVirtualTourPage = pathname === "/virtual-tour";
-  const showNonHomeBanner = !pathname.startsWith("/about");
+  const showNonHomeBanner = !pathname.startsWith("/about") && !pathname.startsWith("/seo-content/") && !pathname.startsWith("/blog/");
 
   if (isVirtualTourPage || pathname === "/admin" || pathname.startsWith("/admin/")) {
     return <>{children}</>;
   }
 
   return (
-    <ProjectCategoriesProvider>
-      <CatalogProvider>
-      <Navbar />
+    <LazyMotion features={domAnimation}>
+    <ProjectCategoriesProvider initialCategories={initialData?.projects}>
+      <CatalogProvider initialCategories={initialData?.catalog}>
+      <BlogProvider initialPosts={initialData?.blogs}>
+      <Navbar solid={pathname.startsWith("/blog/")} />
       <main>
         {showNonHomeBanner && <NonHomeBanner />}
         {children}
       </main>
-      <SiteFooter />
+      <SiteFooter initialContent={initialData?.footer} />
       <FloatingWhatsapp />
       <CookieConsent />
+      </BlogProvider>
       </CatalogProvider>
     </ProjectCategoriesProvider>
+    </LazyMotion>
   );
 }

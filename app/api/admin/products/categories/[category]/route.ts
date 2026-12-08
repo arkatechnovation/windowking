@@ -1,3 +1,4 @@
+import { SeoConflictError } from "@/lib/seo-store";
 import { NextResponse } from "next/server";
 import { readAdminSession } from "@/lib/admin-auth";
 import { deleteCatalogCategory, saveCatalogCategory } from "@/lib/catalog-store";
@@ -29,7 +30,7 @@ async function mutate(request: Request, context: Context, deleting: boolean) {
     const saved = deleting ? await deleteCatalogCategory(slug, revision, session.username) : await saveCatalogCategory(category, revision, session.username);
     if (!saved) return NextResponse.json({ message: "This category changed or was deleted in another tab. Reload saved content before trying again." }, { status: 409, headers });
     return NextResponse.json(deleting ? { ok: true } : saved, { headers });
-  } catch { return NextResponse.json({ message: "Unable to update this product category." }, { status: 503, headers }); }
+  } catch (error) { return NextResponse.json({ message: error instanceof SeoConflictError ? error.message : "Unable to update this product category." }, { status: error instanceof SeoConflictError ? 409 : 503, headers }); }
 }
 
 export async function PUT(request: Request, context: Context) { return mutate(request, context, false); }

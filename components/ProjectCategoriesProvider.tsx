@@ -1,15 +1,16 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { projectCategories, type ProjectCategory } from "@/lib/projects";
+import { type ProjectCategory } from "@/lib/projects";
 
-const ProjectCategoriesContext = createContext<ProjectCategory[]>(projectCategories);
+const ProjectCategoriesContext = createContext<ProjectCategory[]>([]);
 export const useProjectCategories = () => useContext(ProjectCategoriesContext);
 
-export default function ProjectCategoriesProvider({ children }: { children: ReactNode }) {
-  const [categories, setCategories] = useState(projectCategories);
+export default function ProjectCategoriesProvider({ children, initialCategories }: { children: ReactNode; initialCategories?: ProjectCategory[] }) {
+  const [categories, setCategories] = useState(initialCategories ?? []);
   const pathname = usePathname();
+  const initialLoad = useRef(initialCategories !== undefined);
   useEffect(() => {
     const controller = new AbortController();
     async function load() {
@@ -18,7 +19,7 @@ export default function ProjectCategoriesProvider({ children }: { children: Reac
         if (response.ok) setCategories((await response.json()).categories);
       } catch { /* Keep the last available categories. */ }
     }
-    void load();
+    if (initialLoad.current) initialLoad.current = false; else void load();
     window.addEventListener("focus", load);
     return () => { controller.abort(); window.removeEventListener("focus", load); };
   }, [pathname]);

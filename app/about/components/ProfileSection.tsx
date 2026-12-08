@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
-import { motion, type Variants } from "framer-motion";
+import Image from "@/components/SiteImage";
+import { m as motion, type Variants } from "framer-motion";
 import {
   ArrowUpRight,
   CheckCircle2,

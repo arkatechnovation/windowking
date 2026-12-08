@@ -1,0 +1,49 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { readSeoState } from "@/lib/seo-store";
+
+export async function proxy(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+  const requestHeaders = new Headers(request.headers);
+  const incomingSource = requestHeaders.get("x-seo-source");
+  const incomingPublic = requestHeaders.get("x-seo-public");
+  const incomingSignature = requestHeaders.get("x-seo-signature");
+  requestHeaders.delete("x-seo-source");
+  requestHeaders.delete("x-seo-public");
+  requestHeaders.delete("x-seo-signature");
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) return NextResponse.next({ request: { headers: requestHeaders } });
+  try {
+    const { pages, routingKey } = await readSeoState(false);
+    // Next can re-enter Proxy for an internal rewrite. Only our signed rewrite
+    // may continue to its source; a client cannot forge this bypass header.
+    if (routingKey && incomingSource === pathname && incomingPublic && incomingSignature && /^[a-f0-9]{64}$/.test(incomingSignature)) {
+      const expected = createHmac("sha256", routingKey).update(`${incomingPublic}\n${incomingSource}`).digest();
+      const page = pages.find((entry) => entry.published && entry.sourcePath === incomingSource && entry.path === incomingPublic);
+      if (page && timingSafeEqual(expected, Buffer.from(incomingSignature, "hex"))) {
+        requestHeaders.set("x-seo-source", incomingSource);
+        return NextResponse.next({ request: { headers: requestHeaders } });
+      }
+    }
+    if (pathname === "/seo-content" || pathname.startsWith("/seo-content/")) return new NextResponse("Page not found", { status: 404, headers: { "X-Robots-Tag": "noindex", "Cache-Control": "no-store" } });
+    const page = pages.find((entry) => entry.path === pathname || entry.aliases.includes(pathname) || (entry.kind === "existing" && entry.sourcePath === pathname));
+    if (page) {
+      if (!page.published) return new NextResponse("Page not found", { status: 404, headers: { "X-Robots-Tag": "noindex", "Cache-Control": "no-store" } });
+      if (pathname !== page.path) {
+        const target = request.nextUrl.clone(); target.pathname = page.path;
+        const redirect = NextResponse.redirect(target, 308);
+        redirect.headers.set("Cache-Control", "no-store");
+        return redirect;
+      }
+      requestHeaders.set("x-seo-source", page.sourcePath);
+      if (page.sourcePath !== pathname) {
+        requestHeaders.set("x-seo-public", page.path);
+        requestHeaders.set("x-seo-signature", createHmac("sha256", routingKey).update(`${page.path}\n${page.sourcePath}`).digest("hex"));
+        const target = request.nextUrl.clone(); target.pathname = page.sourcePath;
+        return NextResponse.rewrite(target, { request: { headers: requestHeaders } });
+      }
+    } else requestHeaders.set("x-seo-source", pathname);
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  } catch { return new NextResponse("The website is temporarily unavailable. Please try again later.", { status: 503, headers: { "Cache-Control": "no-store" } }); }
+}
+
+export const config = { matcher: ["/((?!api(?:/|$)|_next(?:/|$)|.*\\.[^/]+$).*)"] };

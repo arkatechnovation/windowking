@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { seoMetadata } from "@/lib/seo-metadata";
 import { notFound } from "next/navigation";
 import { ProjectCategoryPage } from "@/components/ProjectsPage";
 import { publicProjectCategories } from "@/lib/projects-store";
@@ -19,10 +20,10 @@ export async function generateMetadata({
     return {};
   }
 
-  return {
+  return seoMetadata(`/projects/${category}`, {
     title: project.title,
     description: project.description,
-  };
+  });
 }
 
 export default async function Page({ params }: PageProps) {

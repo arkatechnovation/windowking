@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { seoMetadataForRequest } from "@/lib/seo-metadata";
 
-export const metadata: Metadata = {
+export async function generateMetadata() { return seoMetadataForRequest(defaultMetadata); }
+
+const defaultMetadata: Metadata = {
   title: "Privacy Policy",
   description: "Read Window King's privacy policy for information about data collection, use, protection, and customer rights.",
 };

@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
-import { usePathname } from "next/navigation";
-import { motion } from "framer-motion";
+import Image from "@/components/SiteImage";
+import { useSitePathname } from "./SeoRoutesProvider";
+import { m as motion } from "framer-motion";
 
 const bannerContent: Record<
   string,
@@ -95,7 +95,7 @@ function getBannerContent(pathname: string) {
 }
 
 export default function NonHomeBanner() {
-  const pathname = usePathname();
+  const pathname = useSitePathname();
   const content = getBannerContent(pathname);
 
   if (pathname === "/" || pathname === "/contact") {

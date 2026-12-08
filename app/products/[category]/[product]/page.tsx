@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { seoMetadata } from "@/lib/seo-metadata";
 import { notFound } from "next/navigation";
 import ProductDetailPage from "@/components/ProductDetailPage";
 import { publicCatalog } from "@/lib/catalog-store";
@@ -26,10 +27,10 @@ export async function generateMetadata({
     return {};
   }
 
-  return {
+  return seoMetadata(`/products/${category}/${product}`, {
     title: productInfo.product.title,
     description: productInfo.product.description,
-  };
+  });
 }
 
 export default async function Page({ params }: PageProps) {

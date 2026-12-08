@@ -1,13 +1,13 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import { motion, useInView, useMotionValue, useSpring } from "framer-motion";
+import { m as motion, useInView, useMotionValue, useSpring } from "framer-motion";
 
 // --- COUNT UP ANIMATION COMPONENT ---
 function Counter({ value, isInView }: { value: string; isInView: boolean }) {
   const numericValue = parseInt(value.replace(/[^0-9]/g, "")) || 0;
-  const suffix = value.replace(/[0-9]/g, ""); 
-  
+  const suffix = value.replace(/[0-9]/g, "");
+
   const motionValue = useMotionValue(0);
   const springValue = useSpring(motionValue, {
     damping: 30,
@@ -52,9 +52,9 @@ export default function StatsSection() {
   return (
     <div className="relative overflow-hidden bg-[#362A71] py-14 md:py-24">
       {/* Background Image with Overlay */}
-      <div 
+      <div
         className="absolute inset-0 z-0 opacity-40 bg-cover bg-center bg-no-repeat grayscale-[50%]"
-        style={{ backgroundImage: "url('/images/pexels-pixabay-247763.jpg')" }}
+        style={{ backgroundImage: "url('/images/pexels-pixabay-247763.webp')" }}
       />
       <div className="absolute inset-0 bg-[#362A71]/60 z-[1]" />
 

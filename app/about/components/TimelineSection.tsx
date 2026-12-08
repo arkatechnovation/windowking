@@ -1,5 +1,5 @@
 "use client";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 
 export default function TimelineSection() {
   const milestones = [
@@ -19,7 +19,7 @@ export default function TimelineSection() {
 
         <div className="relative ml-4 border-l-2 border-gray-100 md:ml-0 md:flex md:justify-between md:border-l-0 md:before:absolute md:before:top-1/2 md:before:h-1 md:before:w-full md:before:bg-gray-100">
           {milestones.map((m, i) => (
-            <motion.div 
+            <motion.div
               key={i}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}

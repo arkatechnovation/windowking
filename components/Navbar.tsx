@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import Image from "next/image";
+import React, { useEffect, useId, useState } from "react";
+import Image from "@/components/SiteImage";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -25,8 +25,10 @@ import { useCatalog } from "./CatalogProvider";
 import type { CatalogCategory } from "@/lib/catalog-shared";
 import { useProjectCategories } from "./ProjectCategoriesProvider";
 import type { ProjectCategory } from "@/lib/projects";
-import { blogPosts } from "@/lib/blogs";
+import { useBlogs } from "./BlogProvider";
+import type { BlogSummary } from "@/lib/blog-shared";
 import { cn } from "@/lib/utils";
+import { searchSiteEntries, type SearchEntry } from "@/lib/site-search";
 
 function getProductDropdownGroups(category: CatalogCategory) {
   const cleanLabel = (title: string) =>
@@ -35,15 +37,15 @@ function getProductDropdownGroups(category: CatalogCategory) {
   return (["window", "door", "other"] as const).map((kind) => ({ title: kind === "other" ? "Other products" : kind === "window" ? "Window" : "Door", items: category.products.filter((product) => product.kind === kind).map((product) => ({ label: cleanLabel(product.title), href: `/products/${category.slug}/${product.slug}` })) })).filter((group) => group.items.length);
 }
 
-type SearchEntry = {
-  title: string;
-  href: string;
-  group: string;
-  keywords: string;
-};
-
 const searchEntries: SearchEntry[] = [
   { title: "Home", href: "/", group: "Page", keywords: "home window king" },
+  { title: "All Products", href: "/products", group: "Page", keywords: "product catalogue windows doors" },
+  { title: "All Projects", href: "/projects", group: "Page", keywords: "projects installations gallery" },
+  { title: "Company Profile", href: "/about/profile", group: "Page", keywords: "about company window king" },
+  { title: "Corporate Factsheet", href: "/about/factsheet", group: "Page", keywords: "about company facts" },
+  { title: "Infrastructure & Machinery", href: "/about/infrastructure", group: "Page", keywords: "about factory facility equipment" },
+  { title: "Team of Experts", href: "/about/team", group: "Page", keywords: "about company team people" },
+  { title: "Our Mentor", href: "/about/mentor", group: "Page", keywords: "about company mentor leadership" },
   {
     title: "Contact Us",
     href: "/contact",
@@ -68,33 +70,18 @@ const searchEntries: SearchEntry[] = [
     group: "Page",
     keywords: `${page.title} ${page.description}`,
   })),
-  ...blogPosts.map((post) => ({
-    title: post.title,
-    href: `/blog/${post.slug}`,
-    group: "Blog",
-    keywords: `${post.title} ${post.excerpt} ${post.category}`,
-  })),
 ];
 
-function filterSearchEntries(query: string, projects: ProjectCategory[], catalog: CatalogCategory[]) {
-  const normalizedQuery = query.trim().toLowerCase();
-
-  if (!normalizedQuery) return [];
-
+function filterSearchEntries(query: string, projects: ProjectCategory[], catalog: CatalogCategory[], blogs: BlogSummary[]) {
   const products = catalog.flatMap((category) => [{ title: category.title, href: `/products/${category.slug}`, group: "Product Series", keywords: category.description }, ...category.products.map((product) => ({ title: product.title, href: `/products/${category.slug}/${product.slug}`, group: "Product", keywords: `${product.description} ${category.title}` }))]);
-  return [...searchEntries, ...products, ...projects.map((project) => ({ title: project.title, href: `/projects/${project.slug}`, group: "Project", keywords: `${project.title} ${project.description} ${project.stats.join(" ")}` }))]
-    .filter((entry) =>
-      `${entry.title} ${entry.group} ${entry.keywords}`
-        .toLowerCase()
-        .includes(normalizedQuery)
-    )
-    .slice(0, 6);
+  return searchSiteEntries(query, [...searchEntries, ...blogs.map((post) => ({ title: post.title, href: `/blog/${post.slug}`, group: "Blog", keywords: `${post.excerpt} ${post.category}` })), ...products, ...projects.map((project) => ({ title: project.title, href: `/projects/${project.slug}`, group: "Project", keywords: `${project.title} ${project.description} ${project.stats.join(" ")}` }))]);
 }
 
-export default function Navbar() {
+export default function Navbar({ solid = false }: { solid?: boolean }) {
   const catalog = useCatalog();
   const projectCategories = useProjectCategories();
-  const [isScrolled, setIsScrolled] = useState(false);
+  const [hasScrolled, setIsScrolled] = useState(false);
+  const isScrolled = solid || hasScrolled;
   const [active, setActive] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [enquiryOpen, setEnquiryOpen] = useState(false);
@@ -158,7 +145,7 @@ export default function Navbar() {
           </a>
         </div>
 
-        <div className="absolute inset-x-0 bottom-2 z-30 hidden justify-center xl:flex">
+        <div className="pointer-events-none absolute inset-x-0 bottom-2 z-30 hidden justify-center xl:flex [&>nav]:pointer-events-auto">
           <Menu setActive={setActive} transparent={!isScrolled}>
             <DesktopLink href="/" isScrolled={isScrolled}>
               Home
@@ -498,14 +485,17 @@ function SearchBox({
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [isFocused, setIsFocused] = useState(false);
+  const resultsId = useId();
   const projectCategories = useProjectCategories();
   const catalog = useCatalog();
-  const results = filterSearchEntries(query, projectCategories, catalog);
+  const blogs = useBlogs() ?? [];
+  const results = filterSearchEntries(query, projectCategories, catalog, blogs);
   const showResults = isFocused && query.trim().length > 0;
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const target = results[0] ?? searchEntries[0];
+    const target = results[0];
+    if (!target) { setIsFocused(true); return; }
 
     setIsFocused(false);
     setQuery("");
@@ -514,8 +504,9 @@ function SearchBox({
   };
 
   return (
-    <div className={cn("relative w-full lg:w-[285px]", className)}>
+    <div onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsFocused(false); }} className={cn("relative z-40 w-full lg:w-[285px]", className)}>
       <form
+        role="search"
         onSubmit={handleSubmit}
         className={cn(
           "flex h-11 w-full items-center rounded-full border pl-4 pr-1 shadow-lg backdrop-blur-md transition-all duration-300 lg:h-10",
@@ -528,9 +519,10 @@ function SearchBox({
           type="search"
           aria-label="Search Window King"
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => { setQuery(event.target.value); setIsFocused(true); }}
           onFocus={() => setIsFocused(true)}
-          onBlur={() => window.setTimeout(() => setIsFocused(false), 120)}
+          onKeyDown={(event) => { if (event.key === "Escape") setIsFocused(false); }}
+          aria-controls={showResults ? resultsId : undefined}
           placeholder="Search products, blogs, projects"
           className={cn(
             "min-w-0 flex-1 bg-transparent text-sm outline-none",
@@ -549,12 +541,13 @@ function SearchBox({
       </form>
 
       {showResults ? (
-        <div className="absolute left-0 right-0 top-[calc(100%+0.5rem)] z-[90] overflow-hidden rounded-xl border border-[#362A71]/10 bg-white shadow-2xl">
+        <div id={resultsId} className="absolute left-0 right-0 top-[calc(100%+0.5rem)] z-[90] max-h-[min(65vh,28rem)] overflow-y-auto rounded-xl border border-[#362A71]/10 bg-white shadow-2xl">
           {results.length > 0 ? (
             results.map((result) => (
               <Link
                 key={result.href}
                 href={result.href}
+                onMouseDown={(event) => event.preventDefault()}
                 onClick={() => {
                   setQuery("");
                   setIsFocused(false);
@@ -571,7 +564,7 @@ function SearchBox({
               </Link>
             ))
           ) : (
-            <div className="px-4 py-3 text-sm font-semibold text-[#362A71]/70">
+            <div role="status" className="px-4 py-3 text-sm font-semibold text-[#362A71]/70">
               No results found
             </div>
           )}

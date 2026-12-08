@@ -103,6 +103,25 @@ test("MongoDB admin authentication", { timeout: 240_000 }, async (t) => {
       assert.equal((await session()).status, 401, "A separate tab without token has no access");
     });
 
+    await t.test("SEO inventory lists current public pages and preserves their default metadata", async () => {
+      assert.equal((await fetch(`${base}/api/admin/seo`)).status, 401);
+      assert.equal((await fetch(`${base}/admin/seo`)).status, 200);
+      const response = await fetch(`${base}/api/admin/seo`, { headers: { Authorization: `Bearer ${token}` } });
+      assert.equal(response.status, 200);
+      assert.match(response.headers.get("cache-control"), /no-store/);
+      const state = await response.json();
+      const paths = state.pages.map((page) => page.path);
+      for (const path of ["/", "/contact", "/virtual-tour", "/about", "/about/profile", "/about/factsheet", "/about/infrastructure", "/about/team", "/about/mentor", "/terms", "/privacy-policy", "/quality", "/innovation", "/service", "/residential", "/commercial", "/gallery", "/products", "/products/upvc", "/products/aluminium", "/products/upvc/upvc-sliding-window", "/projects", "/projects/residential", "/projects/commercial", "/projects/gallery", "/projects/completed", "/blog", "/blog/perfect-window-design-for-every-room"]) assert.ok(paths.includes(path), `SEO inventory should include ${path}`);
+      assert.ok(paths.every((path) => !path.startsWith("/admin") && !path.startsWith("/api")));
+      assert.equal(new Set(state.pages.map((page) => page.id)).size, state.pages.length);
+      assert.equal(state.revision, 0);
+      assert.equal(await db.collection("site_seo").countDocuments(), 0);
+      for (const path of ["/", "/about/profile", "/contact", "/terms", "/products/upvc", "/blog/perfect-window-design-for-every-room"]) {
+        const html = await (await fetch(`${base}${path}`)).text();
+        assert.equal(/<title>(.*?)<\/title>/.exec(html)?.[1], state.pages.find((page) => page.path === path).metaTitle, `Default title should match ${path}`);
+      }
+    });
+
     await t.test("contact enquiries and map administration require an authenticated session", async () => {
       assert.equal((await fetch(`${base}/admin/contact`)).status, 200);
       for (const path of ["enquiries", "map"]) {
@@ -664,6 +683,723 @@ test("MongoDB admin authentication", { timeout: 240_000 }, async (t) => {
       assert.equal((await fetch(`${base}/products/upvc`)).status, 200);
     });
 
+    let hero;
+    let heroImage;
+    const readHero = () => fetch(`${base}/api/admin/home/hero`, { headers: adminHeaders() });
+    const saveHero = (body, authorized = true) => fetch(`${base}/api/admin/home/hero`, { method: "PUT", headers: { ...(authorized ? adminHeaders() : {}), "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const uploadHero = (body, authorized = true) => fetch(`${base}/api/admin/home/hero/images`, { method: "POST", headers: { ...(authorized ? adminHeaders() : {}), "Content-Type": "image/png" }, body });
+
+    await t.test("home hero administration requires login and preserves the original banner defaults", async () => {
+      assert.equal((await fetch(`${base}/admin/home`)).status, 200);
+      assert.equal((await fetch(`${base}/api/admin/home/hero`)).status, 401);
+      assert.equal((await saveHero({}, false)).status, 401);
+      assert.equal((await uploadHero("image", false)).status, 401);
+      hero = await (await readHero()).json();
+      assert.equal(hero.revision, 0);
+      assert.deepEqual(hero.slides.map((slide) => slide.image), [1, 2, 3, 4].map((index) => `/images/banner/banner${index}.png`));
+      const response = await fetch(`${base}/api/home/hero`);
+      assert.match(response.headers.get("cache-control"), /no-store/);
+      assert.deepEqual(await response.json(), { slides: hero.slides });
+      assert.equal(await db.collection("home_hero").countDocuments(), 0, "Reading defaults does not write to the database");
+    });
+
+    await t.test("hero images are validated and uploads do not publish slides", async () => {
+      assert.equal((await uploadHero("<svg></svg>")).status, 400);
+      assert.equal((await uploadHero(Buffer.alloc(5 * 1024 * 1024 + 1))).status, 413);
+      const png = await sharp({ create: { width: 32, height: 18, channels: 3, background: "#143c35" } }).png().toBuffer();
+      const uploaded = await uploadHero(png);
+      assert.equal(uploaded.status, 201);
+      heroImage = (await uploaded.json()).imageUrl;
+      assert.match(heroImage, /^\/api\/home\/hero\/images\/[a-f0-9]{24}$/);
+      const asset = await fetch(`${base}${heroImage}`);
+      assert.equal(asset.headers.get("content-type"), "image/webp");
+      assert.equal((await sharp(Buffer.from(await asset.arrayBuffer())).metadata()).width, 32);
+      assert.equal((await fetch(`${base}/api/home/hero/images/invalid`)).status, 404);
+      assert.deepEqual((await (await fetch(`${base}/api/home/hero`)).json()).slides, hero.slides);
+    });
+
+    await t.test("hero slides support create, edit, ordering and deletion with stale-save protection", async () => {
+      const originalFooter = await (await fetch(`${base}/api/footer`)).json();
+      const initial = structuredClone(hero);
+      const slide = { id: "new-hero-slide", image: heroImage };
+      let response = await saveHero({ ...hero, slides: [...hero.slides, slide] });
+      assert.equal(response.status, 200);
+      hero = await response.json();
+      assert.equal(hero.slides.length, 5);
+      assert.deepEqual((await (await fetch(`${base}/api/home/hero`)).json()).slides, hero.slides);
+      assert.equal((await saveHero(initial)).status, 409);
+      const updated = [{ ...slide, image: initial.slides[1].image }, ...initial.slides.toReversed()];
+      response = await saveHero({ ...hero, slides: updated });
+      assert.equal(response.status, 200);
+      hero = await response.json();
+      assert.deepEqual((await (await fetch(`${base}/api/home/hero`)).json()).slides, updated);
+      for (const body of [null, { ...hero, revision: -1 }, { ...hero, footer: {} }, { ...hero, slides: [slide, slide] }, { ...hero, slides: [{ ...slide, image: "javascript:alert(1)" }] }, { ...hero, slides: [{ ...slide, image: "/api/projects/images/000000000000000000000000" }] }, { ...hero, slides: Array.from({ length: 21 }, (_, i) => ({ ...slide, id: `slide-${i}` })) }]) {
+        assert.equal((await saveHero(body)).status, 400);
+      }
+      response = await saveHero({ ...hero, slides: [] });
+      assert.equal(response.status, 200);
+      hero = await response.json();
+      assert.deepEqual((await (await readHero()).json()).slides, []);
+      assert.deepEqual(await (await fetch(`${base}/api/home/hero`)).json(), { slides: [] }, "Deleted defaults must not return");
+      assert.equal((await fetch(`${base}${heroImage}`)).status, 200, "Assets remain available to other drafts and caches");
+      assert.deepEqual(await (await fetch(`${base}/api/footer`)).json(), originalFooter, "Hero edits leave other website content intact");
+      const restored = await saveHero({ ...hero, slides: initial.slides });
+      assert.equal(restored.status, 200, "Slides can be added again after deleting every slide");
+    });
+
+    let testimonialSettings;
+    let testimonialPhoto;
+    const readTestimonials = () => fetch(`${base}/api/admin/testimonials`, { headers: adminHeaders() });
+    const saveTestimonials = (body, authorized = true) => fetch(`${base}/api/admin/testimonials`, { method: "PUT", headers: { ...(authorized ? adminHeaders() : {}), "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const uploadTestimonial = (body, authorized = true) => fetch(`${base}/api/admin/testimonials/images`, { method: "POST", headers: { ...(authorized ? adminHeaders() : {}), "Content-Type": "image/png" }, body });
+
+    await t.test("testimonial administration requires login and preserves both original categories", async () => {
+      assert.equal((await fetch(`${base}/admin/testimonials`)).status, 200);
+      assert.equal((await fetch(`${base}/api/admin/testimonials`)).status, 401);
+      assert.equal((await saveTestimonials({}, false)).status, 401);
+      assert.equal((await uploadTestimonial("file", false)).status, 401);
+      testimonialSettings = await (await readTestimonials()).json();
+      assert.equal(testimonialSettings.revision, 0);
+      assert.equal(testimonialSettings.reviews.filter((review) => review.category === "client").length, 3);
+      assert.equal(testimonialSettings.reviews.filter((review) => review.category === "google").length, 3);
+      const response = await fetch(`${base}/api/testimonials`);
+      assert.match(response.headers.get("cache-control"), /no-store/);
+      assert.deepEqual(await response.json(), { reviews: testimonialSettings.reviews });
+      assert.equal(await db.collection("site_testimonials").countDocuments(), 0);
+    });
+
+    await t.test("testimonial photos are validated and uploading does not publish reviews", async () => {
+      assert.equal((await uploadTestimonial("<svg></svg>")).status, 400);
+      assert.equal((await uploadTestimonial(Buffer.alloc(5 * 1024 * 1024 + 1))).status, 413);
+      const png = await sharp({ create: { width: 20, height: 20, channels: 3, background: "#362A71" } }).png().toBuffer();
+      const uploaded = await uploadTestimonial(png);
+      assert.equal(uploaded.status, 201);
+      testimonialPhoto = (await uploaded.json()).imageUrl;
+      assert.match(testimonialPhoto, /^\/api\/testimonials\/images\/[a-f0-9]{24}$/);
+      const asset = await fetch(`${base}${testimonialPhoto}`);
+      assert.equal(asset.headers.get("content-type"), "image/webp");
+      assert.equal((await sharp(Buffer.from(await asset.arrayBuffer())).metadata()).width, 20);
+      assert.equal((await fetch(`${base}/api/testimonials/images/invalid`)).status, 404);
+      assert.deepEqual(await (await fetch(`${base}/api/testimonials`)).json(), { reviews: testimonialSettings.reviews });
+    });
+
+    await t.test("testimonials support create, edit, category moves and stale-save protection", async () => {
+      const initial = structuredClone(testimonialSettings);
+      const newReview = { id: "new-review", name: "New Customer", role: "Home Owner", content: "Our windows were installed neatly.", rating: 4, category: "client", src: testimonialPhoto };
+      let response = await saveTestimonials({ ...testimonialSettings, reviews: [...testimonialSettings.reviews, newReview] });
+      assert.equal(response.status, 200);
+      testimonialSettings = await response.json();
+      assert.equal(testimonialSettings.reviews.length, 7);
+      assert.equal((await saveTestimonials(initial)).status, 409);
+      const edited = { ...newReview, name: "Updated Customer", content: "Updated review text.", rating: 5, category: "google", src: "" };
+      response = await saveTestimonials({ ...testimonialSettings, reviews: testimonialSettings.reviews.map((review) => review.id === edited.id ? edited : review) });
+      assert.equal(response.status, 200);
+      testimonialSettings = await response.json();
+      const published = (await (await fetch(`${base}/api/testimonials`)).json()).reviews;
+      assert.deepEqual(published.find((review) => review.id === edited.id), edited);
+      assert.equal(published.filter((review) => review.category === "client").length, 3);
+      assert.equal(published.filter((review) => review.category === "google").length, 4);
+      for (const body of [null, {}, { ...testimonialSettings, revision: -1 }, { ...testimonialSettings, unsupported: true }, { ...testimonialSettings, reviews: [edited, edited] }, ...[{ category: "unknown" }, { rating: 0 }, { rating: 6 }, { rating: 2.5 }, { name: " " }, { content: "x".repeat(4001) }, { src: "javascript:alert(1)" }, { src: "/api/home/hero/images/000000000000000000000000" }, { verified: true }].map((fields) => ({ ...testimonialSettings, reviews: [{ ...edited, ...fields }] }))]) {
+        assert.equal((await saveTestimonials(body)).status, 400);
+      }
+      assert.deepEqual((await (await fetch(`${base}/api/testimonials`)).json()).reviews, testimonialSettings.reviews);
+    });
+
+    await t.test("deleting testimonials persists empty categories and does not affect other homepage data", async () => {
+      const heroBefore = await (await fetch(`${base}/api/home/hero`)).json();
+      let response = await saveTestimonials({ ...testimonialSettings, reviews: testimonialSettings.reviews.filter((review) => review.category === "google") });
+      assert.equal(response.status, 200);
+      testimonialSettings = await response.json();
+      assert.equal((await (await fetch(`${base}/api/testimonials`)).json()).reviews.some((review) => review.category === "client"), false);
+      response = await saveTestimonials({ ...testimonialSettings, reviews: [] });
+      assert.equal(response.status, 200);
+      testimonialSettings = await response.json();
+      assert.deepEqual(await (await fetch(`${base}/api/testimonials`)).json(), { reviews: [] });
+      assert.deepEqual((await (await readTestimonials()).json()).reviews, []);
+      assert.equal((await fetch(`${base}${testimonialPhoto}`)).status, 200);
+      assert.deepEqual(await (await fetch(`${base}/api/home/hero`)).json(), heroBefore);
+    });
+
+    let clientSettings;
+    let clientLogo;
+    let replacementLogo;
+    const readClients = () => fetch(`${base}/api/admin/clients`, { headers: adminHeaders() });
+    const saveClients = (body, authorized = true) => fetch(`${base}/api/admin/clients`, { method: "PUT", headers: { ...(authorized ? adminHeaders() : {}), "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const uploadClientLogo = (body, authorized = true) => fetch(`${base}/api/admin/clients/logos`, { method: "POST", headers: { ...(authorized ? adminHeaders() : {}), "Content-Type": "image/png" }, body });
+
+    await t.test("client administration requires login and public defaults contain logos without names", async () => {
+      assert.equal((await fetch(`${base}/admin/clients`)).status, 200);
+      assert.equal((await fetch(`${base}/api/admin/clients`)).status, 401);
+      assert.equal((await saveClients({}, false)).status, 401);
+      assert.equal((await uploadClientLogo("file", false)).status, 401);
+      clientSettings = await (await readClients()).json();
+      assert.equal(clientSettings.revision, 0);
+      assert.equal(clientSettings.clients.length, 5);
+      assert.equal(clientSettings.clients[0].name, "Window King");
+      assert.ok(clientSettings.clients.every((client) => client.logo === "/windowking.png"));
+      const response = await fetch(`${base}/api/clients`);
+      assert.match(response.headers.get("cache-control"), /no-store/);
+      assert.deepEqual(await response.json(), { clients: clientSettings.clients.map(({ id, logo }) => ({ id, logo })) });
+      assert.equal(await db.collection("site_clients").countDocuments(), 0);
+      const home = await (await fetch(base)).text();
+      assert.match(home, /alt="Client logo"/);
+      assert.doesNotMatch(home, /alt="Window King Private Limited"/);
+    });
+
+    await t.test("client logos are validated, preserve transparency, and do not publish before saving", async () => {
+      assert.equal((await uploadClientLogo("<svg></svg>")).status, 400);
+      assert.equal((await uploadClientLogo(Buffer.alloc(5 * 1024 * 1024 + 1))).status, 413);
+      const png = await sharp({ create: { width: 40, height: 24, channels: 4, background: { r: 54, g: 42, b: 113, alpha: 0.5 } } }).png().toBuffer();
+      const uploaded = await uploadClientLogo(png);
+      assert.equal(uploaded.status, 201);
+      clientLogo = (await uploaded.json()).imageUrl;
+      assert.match(clientLogo, /^\/api\/clients\/logos\/[a-f0-9]{24}$/);
+      const asset = await fetch(`${base}${clientLogo}`);
+      assert.equal(asset.headers.get("content-type"), "image/webp");
+      const metadata = await sharp(Buffer.from(await asset.arrayBuffer())).metadata();
+      assert.equal(metadata.width, 40);
+      assert.equal(metadata.hasAlpha, true);
+      replacementLogo = (await (await uploadClientLogo(png)).json()).imageUrl;
+      assert.notEqual(clientLogo, replacementLogo);
+      assert.equal((await fetch(`${base}/api/clients/logos/invalid`)).status, 404);
+      assert.deepEqual((await (await fetch(`${base}/api/clients`)).json()).clients, clientSettings.clients.map(({ id, logo }) => ({ id, logo })));
+    });
+
+    await t.test("clients support creation, private name edits, logo replacement and stale-save protection", async () => {
+      const initial = structuredClone(clientSettings);
+      const client = { id: "new-client", name: "Private Client Reference 834", logo: clientLogo };
+      let response = await saveClients({ ...clientSettings, clients: [...clientSettings.clients, client] });
+      assert.equal(response.status, 200);
+      clientSettings = await response.json();
+      assert.equal(clientSettings.clients.length, 6);
+      assert.equal((await saveClients(initial)).status, 409);
+      const edited = { ...client, name: "Updated Private Reference 834", logo: replacementLogo };
+      response = await saveClients({ ...clientSettings, clients: clientSettings.clients.map((entry) => entry.id === client.id ? edited : entry) });
+      assert.equal(response.status, 200);
+      clientSettings = await response.json();
+      assert.deepEqual(clientSettings.clients.find((entry) => entry.id === client.id), edited);
+      const published = await (await fetch(`${base}/api/clients`)).json();
+      assert.deepEqual(published.clients.find((entry) => entry.id === client.id), { id: client.id, logo: replacementLogo });
+      assert.doesNotMatch(JSON.stringify(published), /Private|name|revision|updatedBy/);
+      for (const body of [null, {}, { ...clientSettings, revision: -1 }, { ...clientSettings, unsupported: true }, { ...clientSettings, clients: [edited, edited] }, { ...clientSettings, clients: Array.from({ length: 201 }, (_, i) => ({ ...edited, id: `client-${i}` })) }, ...[{ name: " " }, { name: "x".repeat(121) }, { logo: "" }, { logo: "javascript:alert(1)" }, { logo: "/api/home/hero/images/000000000000000000000000" }, { caption: "Should not be public" }].map((fields) => ({ ...clientSettings, clients: [{ ...edited, ...fields }] }))]) {
+        assert.equal((await saveClients(body)).status, 400);
+      }
+      assert.equal((await saveClients({ ...clientSettings, clients: [{ ...edited, logo: "/api/clients/logos/000000000000000000000000" }] })).status, 503);
+      assert.deepEqual(await (await fetch(`${base}/api/clients`)).json(), published, "Invalid updates leave published logos intact");
+    });
+
+    await t.test("deleting clients persists empty lists and leaves other homepage sections unchanged", async () => {
+      const heroBefore = await (await fetch(`${base}/api/home/hero`)).json();
+      const testimonialsBefore = await (await fetch(`${base}/api/testimonials`)).json();
+      let response = await saveClients({ ...clientSettings, clients: clientSettings.clients.filter((client) => client.id !== "new-client") });
+      assert.equal(response.status, 200);
+      clientSettings = await response.json();
+      assert.equal(clientSettings.clients.length, 5);
+      response = await saveClients({ ...clientSettings, clients: [] });
+      assert.equal(response.status, 200);
+      clientSettings = await response.json();
+      assert.deepEqual(await (await fetch(`${base}/api/clients`)).json(), { clients: [] });
+      assert.deepEqual((await (await readClients()).json()).clients, []);
+      assert.equal((await fetch(`${base}${clientLogo}`)).status, 200);
+      assert.equal((await fetch(`${base}${replacementLogo}`)).status, 200);
+      const recreated = await saveClients({ ...clientSettings, clients: [{ id: "restored-client", name: "Admin only", logo: replacementLogo }] });
+      assert.equal(recreated.status, 200);
+      clientSettings = await recreated.json();
+      assert.deepEqual(await (await fetch(`${base}/api/home/hero`)).json(), heroBefore);
+      assert.deepEqual(await (await fetch(`${base}/api/testimonials`)).json(), testimonialsBefore);
+    });
+
+    let originalBlogs;
+    let draftBlog;
+    let blogImage;
+    const readBlogs = () => fetch(`${base}/api/admin/blogs`, { headers: adminHeaders() });
+    const createBlog = (post, authorized = true) => fetch(`${base}/api/admin/blogs`, { method: "POST", headers: { ...(authorized ? adminHeaders() : {}), "Content-Type": "application/json" }, body: JSON.stringify(post) });
+    const saveBlog = (settings, path = settings.post.slug, authorized = true) => fetch(`${base}/api/admin/blogs/posts/${path}`, { method: "PUT", headers: { ...(authorized ? adminHeaders() : {}), "Content-Type": "application/json" }, body: JSON.stringify(settings) });
+    const deleteBlog = (slug, revision, authorized = true) => fetch(`${base}/api/admin/blogs/posts/${slug}`, { method: "DELETE", headers: { ...(authorized ? adminHeaders() : {}), "Content-Type": "application/json" }, body: JSON.stringify({ revision }) });
+    const uploadBlog = (body, authorized = true) => fetch(`${base}/api/admin/blogs/images`, { method: "POST", headers: { ...(authorized ? adminHeaders() : {}), "Content-Type": "image/png" }, body });
+    const previewBlog = (description, authorized = true) => fetch(`${base}/api/admin/blogs/preview`, { method: "POST", headers: { ...(authorized ? adminHeaders() : {}), "Content-Type": "application/json" }, body: JSON.stringify({ description }) });
+
+    await t.test("blog administration requires login and preserves existing articles, URLs and metadata", async () => {
+      assert.equal((await fetch(`${base}/admin/blogs`)).status, 200);
+      assert.equal((await fetch(`${base}/api/admin/blogs`)).status, 401);
+      assert.equal((await createBlog({}, false)).status, 401);
+      assert.equal((await deleteBlog("unknown", 0, false)).status, 401);
+      assert.equal((await uploadBlog("file", false)).status, 401);
+      assert.equal((await previewBlog("<p>Text</p>", false)).status, 401);
+      originalBlogs = (await (await readBlogs()).json()).posts;
+      assert.equal(originalBlogs.length, 4);
+      assert.ok(originalBlogs.every((entry) => entry.revision === 0 && entry.post.status === "published"));
+      assert.equal(await db.collection("blog_posts").countDocuments(), 0);
+      const first = originalBlogs[0].post;
+      const page = await fetch(`${base}/blog/${first.slug}`);
+      assert.equal(page.status, 200);
+      const html = await page.text();
+      assert.ok(html.includes(`${first.title} | Window King Blog`));
+      assert.ok(html.includes(first.excerpt));
+      assert.ok(html.includes("23 Dec 2025"));
+      assert.ok(html.includes("Start With Room Usage"));
+      const summary = await (await fetch(`${base}/api/blogs`)).json();
+      assert.equal(summary.posts.length, 4);
+      assert.equal(summary.posts[0].readTime, "4 min read");
+      assert.doesNotMatch(JSON.stringify(summary), /description|revision|updatedBy|status/);
+    });
+
+    await t.test("blog uploads and sanitized draft previews do not publish or create articles", async () => {
+      assert.equal((await uploadBlog("<svg></svg>")).status, 400);
+      assert.equal((await uploadBlog(Buffer.alloc(5 * 1024 * 1024 + 1))).status, 413);
+      const png = await sharp({ create: { width: 32, height: 18, channels: 3, background: "#362A71" } }).png().toBuffer();
+      const response = await uploadBlog(png);
+      assert.equal(response.status, 201);
+      blogImage = (await response.json()).imageUrl;
+      assert.match(blogImage, /^\/api\/blogs\/images\/[a-f0-9]{24}$/);
+      assert.equal((await fetch(`${base}${blogImage}`)).headers.get("content-type"), "image/webp");
+      assert.equal((await fetch(`${base}/api/blogs/images/invalid`)).status, 404);
+      const preview = await previewBlog('<h2>Preview</h2><p onclick="alert(1)" style="text-align: center; position: fixed">Safe <strong>text</strong></p><script>unsafeMarker834()</script><a href="javascript:alert(1)">bad link</a><iframe src="https://example.com"></iframe>');
+      assert.equal(preview.status, 200);
+      const html = (await preview.json()).description;
+      assert.match(html, /<strong>text<\/strong>/);
+      assert.match(html, /text-align:center/);
+      assert.doesNotMatch(html, /onclick|script|unsafeMarker834|javascript|iframe|position/);
+      assert.equal(await db.collection("blog_posts").countDocuments(), 0);
+      assert.equal((await (await fetch(`${base}/api/blogs`)).json()).posts.length, 4);
+    });
+
+    await t.test("new blog drafts remain private from public URLs, listings and the homepage", async () => {
+      const post = { slug: "new-window-guide", title: "Private New Window Guide 834", publishedOn: "2026-12-08", excerpt: "A new practical guide.", category: "Window Advice", image: blogImage, description: "<p>A draft with <strong>formatted content</strong>.</p>", status: "draft" };
+      const response = await createBlog(post);
+      assert.equal(response.status, 201);
+      draftBlog = await response.json();
+      assert.equal((await createBlog(post)).status, 409);
+      assert.equal((await createBlog({ ...post, slug: originalBlogs[0].post.slug })).status, 409);
+      assert.equal((await fetch(`${base}/blog/${post.slug}`)).status, 404);
+      assert.equal((await (await fetch(`${base}/api/blogs`)).json()).posts.some((entry) => entry.slug === post.slug), false);
+      assert.doesNotMatch(await (await fetch(base)).text(), /Private New Window Guide 834/);
+    });
+
+    await t.test("publishing rich descriptions preserves formatting and rejects unsafe markup", async () => {
+      const stale = structuredClone(draftBlog);
+      const description = `<h2>Detailed window guide</h2><p style="text-align: center"><strong>Bold</strong> <em>Italic</em> <u>Underline</u> <s>Strike</s> <span style="color: #362a71; font-size: 24px; font-family: Georgia">Styled</span> <mark style="background-color: #fff1a8">Highlight</mark></p><ul><li>First point</li></ul><ol><li>Second point</li></ol><blockquote>Helpful advice</blockquote><pre><code>sample code</code></pre><hr><a href="https://example.com" target="_self">Safe link</a><table><tbody><tr><th>Feature</th><td>Quiet</td></tr></tbody></table><img src="${blogImage}" alt="Window illustration"><p onmouseover="unsafeMarker834()">Safe paragraph</p><script>unsafeMarker834()</script><img src="https://example.com/tracker.png" onerror="unsafeMarker834()"><a href="javascript:unsafeMarker834()">Bad link</a>`;
+      const response = await saveBlog({ post: { ...draftBlog.post, title: "Published Window Guide 834", status: "published", description }, revision: draftBlog.revision });
+      assert.equal(response.status, 200);
+      draftBlog = await response.json();
+      for (const tag of ["h2", "strong", "em", "u", "s", "mark", "ul", "ol", "blockquote", "pre", "code", "hr", "table", "th", "td", "img"]) assert.match(draftBlog.post.description, new RegExp(`<${tag}[ >]`));
+      assert.match(draftBlog.post.description, /text-align:center/);
+      assert.match(draftBlog.post.description, /font-size:24px/);
+      assert.match(draftBlog.post.description, /rel="noopener noreferrer"/);
+      assert.doesNotMatch(draftBlog.post.description, /unsafeMarker834|onerror|onmouseover|<script|javascript:|tracker.png/);
+      assert.match(draftBlog.post.readTime, /^\d+ min read$/);
+      assert.equal((await saveBlog(stale)).status, 409);
+      const page = await fetch(`${base}/blog/${draftBlog.post.slug}`);
+      assert.equal(page.status, 200);
+      const html = await page.text();
+      assert.match(html, /Published Window Guide 834/);
+      assert.match(html, /<strong>Bold<\/strong>/);
+      assert.doesNotMatch(html, /unsafeMarker834/);
+      assert.match(await (await fetch(base)).text(), /Published Window Guide 834/);
+      const summary = (await (await fetch(`${base}/api/blogs`)).json()).posts;
+      assert.equal(summary[0].slug, draftBlog.post.slug);
+      assert.match(await (await fetch(`${base}/blog`)).text(), /Published Window Guide 834/);
+      assert.equal((await saveBlog({ post: { ...draftBlog.post, slug: "changed-slug" }, revision: draftBlog.revision }, draftBlog.post.slug)).status, 400);
+      assert.equal((await fetch(`${base}/blog/changed-slug`)).status, 404);
+    });
+
+    await t.test("invalid blog fields, dates, images and cross-site writes cannot alter saved articles", async () => {
+      const post = draftBlog.post;
+      for (const value of [null, {}, ...[{ slug: "../bad" }, { title: " " }, { title: "x".repeat(201) }, { publishedOn: "2026-02-30" }, { category: "" }, { status: "unknown" }, { image: "https://example.com/image.png" }, { description: "<p></p>" }, { description: "<script>bad()</script>" }, { description: "x".repeat(100001) }, { unsupported: true }].map((fields) => ({ ...post, ...fields }))]) {
+        assert.equal((await createBlog(value)).status, 400);
+      }
+      assert.equal((await createBlog({ ...post, slug: "missing-image", image: "/api/blogs/images/000000000000000000000000" })).status, 400);
+      assert.equal((await createBlog({ ...post, slug: "missing-inline", description: '<p>Text</p><img src="/api/blogs/images/000000000000000000000000">' })).status, 400);
+      const crossSite = await fetch(`${base}/api/admin/blogs`, { method: "POST", headers: { ...adminHeaders(), "sec-fetch-site": "cross-site", "Content-Type": "application/json" }, body: JSON.stringify({ ...post, slug: "cross-site" }) });
+      assert.equal(crossSite.status, 403);
+      assert.equal((await saveBlog({ post, revision: -1 })).status, 400);
+      assert.deepEqual((await (await readBlogs()).json()).posts.find((row) => row.post.slug === post.slug), draftBlog);
+    });
+
+    await t.test("unpublishing and deleting blogs persist, including defaults and empty public lists", async () => {
+      const response = await saveBlog({ post: { ...draftBlog.post, status: "draft" }, revision: draftBlog.revision });
+      assert.equal(response.status, 200);
+      draftBlog = await response.json();
+      assert.equal((await fetch(`${base}/blog/${draftBlog.post.slug}`)).status, 404);
+      assert.doesNotMatch(await (await fetch(base)).text(), /Published Window Guide 834/);
+      const beforeDelete = structuredClone(originalBlogs[0]);
+      assert.equal((await deleteBlog(beforeDelete.post.slug, beforeDelete.revision)).status, 200);
+      assert.equal((await fetch(`${base}/blog/${beforeDelete.post.slug}`)).status, 404);
+      assert.equal((await saveBlog(beforeDelete)).status, 409);
+      const rows = (await (await readBlogs()).json()).posts;
+      for (const row of rows) assert.equal((await deleteBlog(row.post.slug, row.revision)).status, 200);
+      assert.deepEqual(await (await fetch(`${base}/api/blogs`)).json(), { posts: [] });
+      assert.match(await (await fetch(`${base}/blog`)).text(), /No blog posts yet/);
+      const home = await (await fetch(base)).text();
+      assert.match(home, /No blog posts yet/);
+      assert.doesNotMatch(home, /href="\/blog\/perfect-window-design-for-every-room"/);
+      assert.deepEqual((await (await readBlogs()).json()).posts, []);
+      const recreated = await createBlog({ ...beforeDelete.post, status: "draft" });
+      assert.equal(recreated.status, 201);
+      assert.ok((await recreated.json()).revision > beforeDelete.revision);
+      assert.equal((await saveBlog(beforeDelete)).status, 409);
+      assert.equal((await fetch(`${base}${blogImage}`)).status, 200);
+    });
+
+    let seoState;
+    let contactSeoId;
+    let customSeoId;
+    const readSeo = () => fetch(`${base}/api/admin/seo`, { headers: adminHeaders() });
+    const writeSeo = (method, body, authorized = true) => fetch(`${base}/api/admin/seo`, { method, headers: { ...(authorized ? adminHeaders() : {}), "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const seoFields = (page, changes = {}) => ({ path: page.path, canonical: page.canonical, metaTitle: page.metaTitle, metaDescription: page.metaDescription, metaKeywords: page.metaKeywords, ...changes });
+    const saveSeo = async (page, fields, extra = {}) => {
+      const response = await writeSeo("PUT", { id: page.id, revision: seoState.revision, fields, title: page.title, content: page.content || "", published: page.published, ...extra });
+      assert.equal(response.status, 200, await response.clone().text());
+      seoState = await response.json();
+      return seoState.pages.find((entry) => entry.id === page.id);
+    };
+
+    await t.test("SEO fields render in the real metadata and URL changes redirect old links", async () => {
+      seoState = await (await readSeo()).json();
+      const page = seoState.pages.find((entry) => entry.sourcePath === "/contact");
+      contactSeoId = page.id;
+      const stale = structuredClone(seoState);
+      await saveSeo(page, seoFields(page, { path: "/reach-us-834", canonical: "https://windowking.in/reach-us-834", metaTitle: "Contact SEO 834", metaDescription: "Custom contact meta description.", metaKeywords: "seo,contact" }));
+      const redirect = await fetch(`${base}/contact?campaign=seo`, { redirect: "manual" });
+      assert.equal(redirect.status, 308);
+      const destination = new URL(redirect.headers.get("location"), base);
+      assert.equal(destination.pathname, "/reach-us-834");
+      assert.equal(destination.search, "?campaign=seo");
+      const response = await fetch(`${base}/reach-us-834`);
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.has("x-middleware-request-x-seo-signature"), false);
+      const html = await response.text();
+      assert.match(html, /<title>Contact SEO 834<\/title>/);
+      assert.match(html, /<meta name="description" content="Custom contact meta description\."/);
+      assert.match(html, /<meta name="keywords" content="seo,contact"/);
+      assert.match(html, /<link rel="canonical" href="https:\/\/windowking.in\/reach-us-834"/);
+      assert.equal((await writeSeo("PUT", { id: page.id, revision: stale.revision, fields: seoFields(page) })).status, 409);
+      const map = await (await fetch(`${base}/api/seo/routes`)).json();
+      assert.equal(map.routes["/reach-us-834"], "/contact");
+      assert.doesNotMatch(JSON.stringify(map), /Custom contact meta|metaTitle|content|revision/);
+      await db.collection("site_seo").updateOne({ _id: "seo" }, { $unset: { routingKey: "" } });
+      assert.equal((await fetch(`${base}/reach-us-834`)).status, 200, "Existing configurations acquire an internal routing key without changing SEO content");
+      assert.match((await db.collection("site_seo").findOne({ _id: "seo" })).routingKey, /^[a-f0-9]{64}$/);
+      assert.equal((await (await readSeo()).json()).revision, seoState.revision);
+    });
+
+    await t.test("SEO discovers new content and overrides nested, static and layout metadata", async () => {
+      const category = { ...originalCatalog[0].category, slug: "seo-series", title: "SEO Series", products: [originalCatalog[0].category.products[0]] };
+      assert.equal((await createCatalog(category)).status, 201);
+      assert.equal((await createProject({ ...originalProjects[0].project, slug: "seo-project", title: "SEO Project" })).status, 201);
+      assert.equal((await createBlog({ ...draftBlog.post, slug: "seo-module-article", title: "SEO Module Article", status: "published" })).status, 201);
+      seoState = await (await readSeo()).json();
+      const paths = ["/about/profile", "/terms", "/products/seo-series", `/products/seo-series/${category.products[0].slug}`, "/projects/seo-project", "/blog/seo-module-article"];
+      for (const [index, path] of paths.entries()) {
+        const page = seoState.pages.find((entry) => entry.sourcePath === path);
+        assert.ok(page, `New page ${path} should be discovered automatically`);
+        await saveSeo(page, seoFields(page, { metaTitle: `Page SEO 834 ${index}`, metaDescription: `Page description 834 ${index}`, metaKeywords: "windows,local", canonical: `https://windowking.in${path}` }));
+        const response = await fetch(`${base}${path}`);
+        assert.equal(response.status, 200);
+        const html = await response.text();
+        assert.ok(html.includes(`<title>Page SEO 834 ${index}</title>`));
+        assert.ok(html.includes(`content="Page description 834 ${index}"`));
+      }
+      assert.match(await (await fetch(`${base}/privacy-policy`)).text(), /<title>Privacy Policy \| Window King<\/title>/);
+    });
+
+    await t.test("SEO rejects collisions, protected URLs, invalid canonical URLs and stale writes", async () => {
+      const terms = seoState.pages.find((entry) => entry.sourcePath === "/terms");
+      for (const path of ["/contact", "/reach-us-834", "/about/profile"]) assert.equal((await writeSeo("PUT", { id: terms.id, revision: seoState.revision, fields: seoFields(terms, { path }) })).status, 409);
+      for (const changes of [{ path: "/admin/seo" }, { path: "/api/secret" }, { path: "/seo-content/private" }, { path: "//evil.example" }, { path: "/unsafe/../contact" }, { path: "/bad?query=x" }, { canonical: "javascript:alert(1)" }, { canonical: "https://user:password@example.com" }, { canonical: "https://example.com/path#fragment" }]) assert.equal((await writeSeo("PUT", { id: terms.id, revision: seoState.revision, fields: seoFields(terms, changes) })).status, 400);
+      assert.equal((await writeSeo("POST", {}, false)).status, 401);
+      assert.equal((await writeSeo("PUT", {}, false)).status, 401);
+      assert.equal((await writeSeo("DELETE", {}, false)).status, 401);
+      const crossSite = await fetch(`${base}/api/admin/seo`, { method: "PUT", headers: { ...adminHeaders(), "sec-fetch-site": "cross-site", "Content-Type": "application/json" }, body: "{}" });
+      assert.equal(crossSite.status, 403);
+      assert.equal((await (await readSeo()).json()).revision, seoState.revision);
+    });
+
+    await t.test("custom SEO pages support draft, publishing, nested URLs and sanitized page content", async () => {
+      const body = { revision: seoState.revision, title: "Custom SEO Page Heading 834", content: "<h2>Local window solutions</h2><p>Rich <strong>page content</strong>.</p>", published: false, fields: { path: "/landing/custom-seo-834", canonical: "https://windowking.in/landing/custom-seo-834", metaTitle: "Custom SEO Meta 834", metaDescription: "Custom SEO page description.", metaKeywords: "puri,windows" } };
+      let response = await writeSeo("POST", body);
+      assert.equal(response.status, 201);
+      seoState = await response.json(); customSeoId = seoState.savedId;
+      let page = seoState.pages.find((entry) => entry.id === customSeoId);
+      assert.equal((await fetch(`${base}${page.path}`)).status, 404);
+      assert.equal((await fetch(`${base}${page.sourcePath}`)).status, 404);
+      assert.equal((await (await fetch(`${base}/api/seo/routes`)).json()).routes[page.path], undefined);
+      assert.doesNotMatch(await (await fetch(`${base}/sitemap.xml`)).text(), /landing\/custom-seo-834/);
+      page = await saveSeo(page, seoFields(page), { published: true, content: `${page.content}<script>unsafeSeoMarker834()</script><p onclick="unsafeSeoMarker834()">Safe content</p>` });
+      response = await fetch(`${base}${page.path}`);
+      assert.equal(response.status, 200);
+      const html = await response.text();
+      assert.match(html, /<title>Custom SEO Meta 834<\/title>/);
+      assert.match(html, /Custom SEO Page Heading 834/);
+      assert.match(html, /<strong>page content<\/strong>/);
+      assert.doesNotMatch(html, /unsafeSeoMarker834/);
+      assert.equal((html.match(/<h1\b/g) || []).length, 1);
+      assert.equal((await fetch(`${base}${page.sourcePath}`)).status, 404, "Internal rendering routes remain inaccessible");
+      assert.equal((await fetch(`${base}${page.sourcePath}`, { headers: { "x-seo-source": page.sourcePath, "x-seo-public": page.path, "x-seo-signature": "0".repeat(64) } })).status, 404, "Forged rewrite headers cannot bypass internal route protection");
+      assert.doesNotMatch(JSON.stringify(seoState), /routingKey/);
+      const sitemap = await (await fetch(`${base}/sitemap.xml`)).text();
+      assert.match(sitemap, /landing\/custom-seo-834/);
+      assert.match(sitemap, /reach-us-834/);
+      assert.doesNotMatch(sitemap, /\/admin|\/seo-content|<loc>[^<]*\/contact<\/loc>/);
+      const robots = await (await fetch(`${base}/robots.txt`)).text();
+      assert.match(robots, /Disallow: \/admin/);
+      assert.match(robots, /sitemap.xml/);
+    });
+
+    await t.test("SEO URLs remain reserved against future blogs, products and project categories", async () => {
+      const page = seoState.pages.find((entry) => entry.id === customSeoId);
+      const first = await saveSeo(page, seoFields(page, { path: "/blog/reserved-seo-834" }));
+      assert.equal((await createBlog({ ...draftBlog.post, slug: "reserved-seo-834", status: "draft" })).status, 409);
+      const second = await saveSeo(first, seoFields(first, { path: "/products/reserved-seo-834" }));
+      assert.equal((await createCatalog({ ...originalCatalog[0].category, slug: "reserved-seo-834", products: [] })).status, 409);
+      const third = await saveSeo(second, seoFields(second, { path: "/projects/reserved-seo-834" }));
+      assert.equal((await createProject({ ...originalProjects[0].project, slug: "reserved-seo-834" })).status, 409);
+      const final = await saveSeo(third, seoFields(third, { path: "/landing/final-seo-834", canonical: "https://windowking.in/landing/final-seo-834" }));
+      const redirect = await fetch(`${base}/landing/custom-seo-834`, { redirect: "manual" });
+      assert.equal(redirect.status, 308);
+      assert.equal(new URL(redirect.headers.get("location"), base).pathname, final.path);
+      assert.equal((await fetch(`${base}${final.path}`)).status, 200);
+    });
+
+    await t.test("home and virtual-tour URL changes preserve page layouts and can be reset", async () => {
+      const tour = seoState.pages.find((entry) => entry.sourcePath === "/virtual-tour");
+      const renamed = await saveSeo(tour, seoFields(tour, { path: "/showroom-tour-834", metaTitle: "Showroom SEO 834" }));
+      const html = await (await fetch(`${base}${renamed.path}`)).text();
+      assert.match(html, /<title>Showroom SEO 834<\/title>/);
+      assert.doesNotMatch(html, /aria-label="Search Window King"/);
+      const home = seoState.pages.find((entry) => entry.sourcePath === "/");
+      const movedHome = await saveSeo(home, seoFields(home, { path: "/welcome-834", metaTitle: "Homepage SEO 834" }));
+      assert.equal((await fetch(base, { redirect: "manual" })).status, 308);
+      assert.match(await (await fetch(`${base}${movedHome.path}`)).text(), /<title>Homepage SEO 834<\/title>/);
+      const reset = await writeSeo("DELETE", { id: home.id, revision: seoState.revision });
+      assert.equal(reset.status, 200); seoState = await reset.json();
+      assert.equal((await fetch(base, { redirect: "manual" })).status, 200);
+      assert.equal((await fetch(`${base}/welcome-834`, { redirect: "manual" })).status, 308);
+    });
+
+    await t.test("SEO reset, unpublishing and deletion preserve content and prevent stale resurrection", async () => {
+      let page = seoState.pages.find((entry) => entry.id === customSeoId);
+      page = await saveSeo(page, seoFields(page), { published: false });
+      assert.equal((await fetch(`${base}${page.path}`)).status, 404);
+      assert.equal((await fetch(`${base}/landing/custom-seo-834`)).status, 404);
+      const staleRevision = seoState.revision;
+      const deleted = await writeSeo("DELETE", { id: customSeoId, revision: seoState.revision });
+      assert.equal(deleted.status, 200); seoState = await deleted.json();
+      assert.equal((await writeSeo("PUT", { id: customSeoId, revision: staleRevision, fields: seoFields(page) })).status, 409);
+      assert.equal((await fetch(`${base}${page.path}`)).status, 404);
+      const reset = await writeSeo("DELETE", { id: contactSeoId, revision: seoState.revision });
+      assert.equal(reset.status, 200); seoState = await reset.json();
+      const oldAlias = await fetch(`${base}/reach-us-834`, { redirect: "manual" });
+      assert.equal(oldAlias.status, 308);
+      assert.equal(new URL(oldAlias.headers.get("location"), base).pathname, "/contact");
+      const contact = await (await fetch(`${base}/contact`)).text();
+      assert.match(contact, /<title>Window King \| Premium Window Solutions<\/title>/);
+      assert.doesNotMatch(contact, /Custom contact meta description/);
+      const admin = await (await fetch(`${base}/admin`, { headers: { "x-seo-source": "/terms" } })).text();
+      assert.match(admin, /noindex/);
+      assert.match(admin, /<title>Admin \| Window King<\/title>/);
+    });
+
+    const readContentSeo = (sourcePath, authorized = true) => fetch(`${base}/api/admin/seo/content?path=${encodeURIComponent(sourcePath)}`, { headers: authorized ? adminHeaders() : {} });
+    const saveContentSeo = (sourcePath, fields, revision, extra = {}) => fetch(`${base}/api/admin/seo/content`, { method: "PUT", headers: { ...adminHeaders(), "Content-Type": "application/json" }, body: JSON.stringify({ sourcePath, fields, revision, ...extra }) });
+
+    await t.test("inline blog SEO shares settings with the SEO module without changing blog content", async () => {
+      const sourcePath = "/blog/seo-module-article";
+      const before = (await (await readBlogs()).json()).posts.find((row) => row.post.slug === "seo-module-article");
+      const loaded = await (await readContentSeo(sourcePath)).json();
+      const central = (await (await readSeo()).json()).pages.find((page) => page.sourcePath === sourcePath);
+      assert.equal(loaded.page.id, central.id);
+      assert.deepEqual(seoFields(loaded.page), seoFields(central));
+      const fields = seoFields(loaded.page, { path: "/articles/inline-blog-834", canonical: "https://windowking.in/articles/inline-blog-834", metaTitle: "Inline Blog SEO 834", metaDescription: "Inline blog description.", metaKeywords: "inline,blog" });
+      const response = await saveContentSeo(sourcePath, fields, loaded.revision);
+      assert.equal(response.status, 200);
+      const saved = await response.json();
+      assert.deepEqual(seoFields(saved.page), fields);
+      assert.equal((await fetch(`${base}${sourcePath}`, { redirect: "manual" })).status, 308);
+      const html = await (await fetch(`${base}${fields.path}`)).text();
+      assert.match(html, /<title>Inline Blog SEO 834<\/title>/);
+      assert.match(html, /Inline blog description/);
+      assert.match(html, /content="inline,blog"/);
+      assert.deepEqual((await (await readBlogs()).json()).posts.find((row) => row.post.slug === before.post.slug), before);
+      seoState = await (await readSeo()).json();
+      const synced = seoState.pages.find((page) => page.id === loaded.page.id);
+      assert.deepEqual(seoFields(synced), fields);
+      await saveSeo(synced, seoFields(synced, { metaTitle: "Updated From Main SEO 834" }));
+      assert.equal((await (await readContentSeo(sourcePath)).json()).page.metaTitle, "Updated From Main SEO 834");
+      assert.equal((await saveContentSeo(sourcePath, fields, loaded.revision)).status, 409);
+    });
+
+    await t.test("inline category and product SEO preserve catalogue data and use shared redirects", async () => {
+      const before = (await (await fetch(`${base}/api/admin/products`, { headers: adminHeaders() })).json()).categories.find((row) => row.category.slug === "seo-series");
+      const paths = ["/products/seo-series", `/products/seo-series/${before.category.products[0].slug}`];
+      for (const [index, sourcePath] of paths.entries()) {
+        const loaded = await (await readContentSeo(sourcePath)).json();
+        const fields = seoFields(loaded.page, { path: index ? "/catalogue/inline-product-834" : "/catalogue/inline-category-834", canonical: index ? "https://windowking.in/catalogue/inline-product-834" : "https://windowking.in/catalogue/inline-category-834", metaTitle: `Inline Product SEO 834 ${index}`, metaDescription: `Inline product description ${index}`, metaKeywords: "product,local" });
+        const response = await saveContentSeo(sourcePath, fields, loaded.revision);
+        assert.equal(response.status, 200);
+        const saved = await response.json();
+        assert.equal((await fetch(`${base}${sourcePath}`, { redirect: "manual" })).status, 308);
+        const html = await (await fetch(`${base}${fields.path}`)).text();
+        assert.ok(html.includes(`<title>Inline Product SEO 834 ${index}</title>`));
+        assert.ok(html.includes(`content="Inline product description ${index}"`));
+        const current = (await (await readSeo()).json()).pages.find((page) => page.id === saved.page.id);
+        assert.deepEqual(seoFields(current), fields);
+      }
+      const after = (await (await fetch(`${base}/api/admin/products`, { headers: adminHeaders() })).json()).categories.find((row) => row.category.slug === "seo-series");
+      assert.deepEqual(after, before, "SEO updates must not edit products, images, features or the content revision");
+    });
+
+    await t.test("blog draft SEO stays private and activates automatically on publication", async () => {
+      const created = await createBlog({ ...draftBlog.post, slug: "inline-private-draft-834", title: "Private Inline Draft 834", status: "draft" });
+      assert.equal(created.status, 201);
+      let blog = await created.json();
+      const sourcePath = `/blog/${blog.post.slug}`;
+      const loaded = await (await readContentSeo(sourcePath)).json();
+      assert.equal(loaded.page.published, false);
+      const fields = seoFields(loaded.page, { path: "/articles/private-inline-834", canonical: "https://windowking.in/articles/private-inline-834", metaTitle: "Private Inline SEO Title 834", metaDescription: "Private draft SEO description.", metaKeywords: "private,draft" });
+      const saved = await saveContentSeo(sourcePath, fields, loaded.revision);
+      assert.equal(saved.status, 200);
+      assert.equal((await saved.json()).page.published, false);
+      assert.equal((await fetch(`${base}${sourcePath}`)).status, 404);
+      assert.equal((await fetch(`${base}${fields.path}`)).status, 404);
+      assert.doesNotMatch(JSON.stringify(await (await fetch(`${base}/api/seo/routes`)).json()), /private-inline-834|inline-private-draft-834|Private Inline/);
+      assert.doesNotMatch(await (await fetch(`${base}/sitemap.xml`)).text(), /private-inline-834|inline-private-draft-834/);
+      assert.doesNotMatch(await (await fetch(base)).text(), /Private Inline/);
+      const published = await saveBlog({ post: { ...blog.post, status: "published" }, revision: blog.revision });
+      assert.equal(published.status, 200); blog = await published.json();
+      assert.equal((await fetch(`${base}${sourcePath}`, { redirect: "manual" })).status, 308);
+      assert.match(await (await fetch(`${base}${fields.path}`)).text(), /<title>Private Inline SEO Title 834<\/title>/);
+      assert.equal((await (await readContentSeo(sourcePath)).json()).page.published, true);
+      assert.equal((await saveBlog({ post: { ...blog.post, status: "draft" }, revision: blog.revision })).status, 200);
+      assert.equal((await fetch(`${base}${fields.path}`)).status, 404);
+      assert.doesNotMatch(JSON.stringify(await (await fetch(`${base}/api/seo/routes`)).json()), /private-inline-834|inline-private-draft-834/);
+    });
+
+    await t.test("inline SEO rejects unauthorized, invalid, stale and conflicting updates", async () => {
+      assert.equal((await readContentSeo("/blog/seo-module-article", false)).status, 401);
+      assert.equal((await fetch(`${base}/api/admin/seo/content`, { method: "PUT", body: "{}" })).status, 401);
+      assert.equal((await readContentSeo("/contact")).status, 404);
+      assert.equal((await readContentSeo("/blog/nonexistent-post")).status, 404);
+      const loaded = await (await readContentSeo("/blog/seo-module-article")).json();
+      assert.equal((await saveContentSeo(loaded.page.sourcePath, seoFields(loaded.page, { canonical: "javascript:alert(1)" }), loaded.revision)).status, 400);
+      assert.equal((await saveContentSeo(loaded.page.sourcePath, seoFields(loaded.page, { path: "/contact" }), loaded.revision)).status, 409);
+      assert.equal((await saveContentSeo(loaded.page.sourcePath, seoFields(loaded.page), loaded.revision, { published: false })).status, 400);
+      const crossSite = await fetch(`${base}/api/admin/seo/content`, { method: "PUT", headers: { ...adminHeaders(), "sec-fetch-site": "cross-site" }, body: "{}" });
+      assert.equal(crossSite.status, 403);
+      assert.equal((await (await readContentSeo(loaded.page.sourcePath)).json()).revision, loaded.revision);
+    });
+
+    const combinedSave = (body, authorized = true, extra = {}) => fetch(`${base}/api/admin/blogs/save`, { method: "POST", headers: { ...(authorized ? adminHeaders() : {}), "Content-Type": "application/json", ...extra }, body: JSON.stringify(body) });
+    let combined;
+    await t.test("new blogs publish with SEO in one save, one H1 and an automatic canonical", async () => {
+      const editor = await (await readBlogs()).json();
+      const post = { ...draftBlog.post, slug: "combined-seo-blog-834", title: "Combined Blog 834", status: "published" };
+      const fields = { path: "/articles/combined-seo-834", canonical: "", metaTitle: "Combined SEO Title 834", metaDescription: "Published together with the article.", metaKeywords: "combined,seo" };
+      const response = await combinedSave({ post, revision: null, seo: fields, seoRevision: editor.seoRevision });
+      assert.equal(response.status, 201, await response.clone().text()); combined = await response.json();
+      assert.equal(combined.seo.canonical, editor.origin + fields.path);
+      const page = await fetch(`${base}${fields.path}`);
+      assert.equal(page.status, 200);
+      const html = await page.text();
+      assert.match(html, /<title>Combined SEO Title 834<\/title>/);
+      assert.ok(html.includes(`<link rel="canonical" href="${combined.seo.canonical}"`));
+      assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1);
+      assert.doesNotMatch(html, /WINDOW KING BLOGS/);
+      assert.equal((await fetch(`${base}/blog/${post.slug}`, { redirect: "manual" })).status, 308);
+      assert.deepEqual((await (await readBlogs()).json()).seoBySlug[post.slug], combined.seo);
+      const central = (await (await readSeo()).json()).pages.find((entry) => entry.sourcePath === `/blog/${post.slug}`);
+      assert.deepEqual(seoFields(central), combined.seo);
+    });
+
+    await t.test("combined blog save rejects invalid, stale and conflicting SEO before publication", async () => {
+      const editor = await (await readBlogs()).json();
+      const post = { ...draftBlog.post, slug: "combined-invalid-834", status: "published" };
+      const body = { post, revision: null, seo: { ...combined.seo, path: "/articles/invalid-combined-834" }, seoRevision: editor.seoRevision };
+      assert.equal((await combinedSave(body, false)).status, 401);
+      assert.equal((await combinedSave(body, true, { "sec-fetch-site": "cross-site" })).status, 403);
+      assert.equal((await combinedSave({ ...body, seo: { ...body.seo, canonical: "javascript:alert(1)" } })).status, 400);
+      assert.equal((await combinedSave({ ...body, seo: { ...body.seo, path: "/contact" } })).status, 409);
+      assert.equal((await combinedSave({ ...body, seoRevision: editor.seoRevision - 1 })).status, 409);
+      assert.equal((await combinedSave({ ...body, post: { ...post, image: "/api/blogs/images/111111111111111111111111" } })).status, 400);
+      assert.deepEqual(await (await readBlogs()).json(), editor);
+      assert.equal((await fetch(`${base}/blog/${post.slug}`)).status, 404);
+    });
+
+    await t.test("canonical overrides stay editable and automatic canonicals follow changed URLs", async () => {
+      let editor = await (await readBlogs()).json();
+      const custom = "https://windowking.in/preferred-article";
+      let response = await combinedSave({ post: combined.settings.post, revision: combined.settings.revision, seo: { ...combined.seo, canonical: custom }, seoRevision: editor.seoRevision });
+      assert.equal(response.status, 200, await response.clone().text()); combined = await response.json();
+      assert.ok((await (await fetch(`${base}${combined.seo.path}`)).text()).includes(`<link rel="canonical" href="${custom}"`));
+      editor = await (await readBlogs()).json();
+      response = await combinedSave({ post: combined.settings.post, revision: combined.settings.revision, seo: { ...combined.seo, path: "/articles/combined-moved-834", canonical: "" }, seoRevision: editor.seoRevision });
+      assert.equal(response.status, 200); combined = await response.json();
+      assert.equal(combined.seo.canonical, editor.origin + "/articles/combined-moved-834");
+      assert.equal((await fetch(`${base}/articles/combined-seo-834`, { redirect: "manual" })).status, 308);
+      const html = await (await fetch(`${base}${combined.seo.path}`)).text();
+      assert.ok(html.includes(`<link rel="canonical" href="${combined.seo.canonical}"`));
+      assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1);
+      assert.equal((await combinedSave({ post: combined.settings.post, revision: combined.settings.revision - 1, seo: combined.seo, seoRevision: combined.seoRevision })).status, 409);
+    });
+
+    await t.test("draft SEO is saved before publication and staged SEO stays hidden until activation", async () => {
+      let editor = await (await readBlogs()).json();
+      const post = { ...draftBlog.post, slug: "combined-draft-834", status: "draft" };
+      const fields = { ...combined.seo, path: "/articles/combined-draft-834", canonical: "", metaTitle: "Combined private draft 834" };
+      let response = await combinedSave({ post, revision: null, seo: fields, seoRevision: editor.seoRevision });
+      assert.equal(response.status, 201); let saved = await response.json();
+      assert.equal((await fetch(`${base}${fields.path}`)).status, 404);
+      assert.doesNotMatch(await (await fetch(`${base}/sitemap.xml`)).text(), /combined-draft-834/);
+      editor = await (await readBlogs()).json();
+      response = await combinedSave({ post: { ...saved.settings.post, status: "published" }, revision: saved.settings.revision, seo: saved.seo, seoRevision: editor.seoRevision });
+      assert.equal(response.status, 200); saved = await response.json();
+      assert.match(await (await fetch(`${base}${fields.path}`)).text(), /<title>Combined private draft 834<\/title>/);
+      const raw = await db.collection("site_seo").findOne({ _id: "seo" });
+      const record = raw.pages.find((entry) => entry.sourcePath === `/blog/${post.slug}`);
+      const previous = { ...record }; delete previous.activation;
+      await db.collection("site_seo").updateOne({ _id: "seo" }, { $set: { pages: raw.pages.map((entry) => entry.id === record.id ? { ...record, metaTitle: "Pending title must stay hidden", activation: { token: "not-yet-committed", previous } } : entry) } });
+      assert.match(await (await fetch(`${base}${fields.path}`)).text(), /<title>Combined private draft 834<\/title>/);
+      assert.equal((await (await readBlogs()).json()).seoBySlug[post.slug].metaTitle, "Combined private draft 834");
+      await db.collection("site_seo").updateOne({ _id: "seo" }, { $set: { pages: raw.pages } });
+    });
+
+    await t.test("legacy publication gets an automatic canonical without SEO setup", async () => {
+      assert.equal((await createBlog({ ...draftBlog.post, slug: "automatic-canonical-834", status: "published" })).status, 201);
+      const editor = await (await readBlogs()).json();
+      const html = await (await fetch(`${base}/blog/automatic-canonical-834`)).text();
+      assert.ok(html.includes(`<link rel="canonical" href="${editor.origin}/blog/automatic-canonical-834"`));
+      assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1);
+    });
+
+    await t.test("all image upload modules enforce WebP output below 100 KB before storage", async () => {
+      const { randomBytes } = await import("node:crypto");
+      const image = await sharp(randomBytes(900 * 600 * 3), { raw: { width: 900, height: 600, channels: 3 } }).jpeg({ quality: 95 }).toBuffer();
+      assert.ok(image.length > 100_000);
+      const modules = [
+        ["/api/admin/blogs/images", "blog_images"], ["/api/admin/products/images", "product_images"],
+        ["/api/admin/projects/images", "project_images"], ["/api/admin/home/hero/images", "hero_images"],
+        ["/api/admin/testimonials/images", "testimonial_images"], ["/api/admin/clients/logos", "client_logos"],
+        ["/api/admin/footer/logo", "footer_images"],
+      ];
+      for (const [endpoint, collection] of modules) {
+        const response = await fetch(`${base}${endpoint}`, { method: "POST", headers: { ...adminHeaders(), "Content-Type": "image/jpeg" }, body: image });
+        assert.equal(response.status, 201, `${endpoint}: ${await response.clone().text()}`);
+        const value = await response.json();
+        const url = value.imageUrl || value.logoUrl;
+        const served = await fetch(`${base}${url}`);
+        assert.equal(served.headers.get("content-type"), "image/webp");
+        const data = Buffer.from(await served.arrayBuffer());
+        assert.ok(data.length <= 100_000, endpoint);
+        assert.equal((await sharp(data).metadata()).format, "webp");
+        const saved = await db.collection(collection).findOne({ _id: new (await import("mongodb")).ObjectId(url.split("/").pop()) });
+        assert.deepEqual(Buffer.from(saved.data.value()), data);
+      }
+      const legacyImage = await fetch(`${base}/images/banner/banner1.png`);
+      assert.equal(legacyImage.status, 200);
+      assert.match(legacyImage.headers.get("content-type"), /image\/webp/);
+      assert.ok((await legacyImage.arrayBuffer()).byteLength <= 100_000);
+    });
+
     await t.test("password changes validate input, throttle attempts, and revoke all sessions", async () => {
       const newPassword = "Updated-admin-password-2026!";
       const updatePassword = (body, suppliedToken = token, extraHeaders = {}) => fetch(`${base}/api/admin/password`, {
@@ -693,6 +1429,22 @@ test("MongoDB admin authentication", { timeout: 240_000 }, async (t) => {
       assert.notEqual(updated.passwordHash, account.passwordHash);
       assert.notEqual(updated.passwordHash, newPassword);
       assert.equal((await session(token)).status, 401);
+      assert.equal((await readHero()).status, 401);
+      assert.equal((await saveHero(hero)).status, 401);
+      assert.equal((await uploadHero("image")).status, 401);
+      assert.equal((await readTestimonials()).status, 401);
+      assert.equal((await saveTestimonials(testimonialSettings)).status, 401);
+      assert.equal((await uploadTestimonial("file")).status, 401);
+      assert.equal((await readClients()).status, 401);
+      assert.equal((await saveClients(clientSettings)).status, 401);
+      assert.equal((await uploadClientLogo("file")).status, 401);
+      assert.equal((await readBlogs()).status, 401);
+      assert.equal((await saveBlog(draftBlog, draftBlog.post.slug, false)).status, 401);
+      assert.equal((await uploadBlog("file")).status, 401);
+      assert.equal((await previewBlog("<p>Text</p>")).status, 401);
+      assert.equal((await readSeo()).status, 401);
+      assert.equal((await readContentSeo("/blog/seo-module-article")).status, 401);
+      assert.equal((await writeSeo("PUT", {})).status, 401);
       assert.equal((await session(otherToken)).status, 401);
       assert.equal(await db.collection("admin_sessions").countDocuments({ adminId: account._id }), 0);
       assert.equal((await auth("testadmin", password)).status, 401);
@@ -747,6 +1499,21 @@ test("MongoDB admin authentication", { timeout: 240_000 }, async (t) => {
       const response = await submitEnquiry(enquiry);
       assert.equal(response.status, 503);
       assert.match((await response.json()).message, /couldn't save/);
+      const heroUnavailable = await fetch(`${base}/api/home/hero`);
+      assert.equal(heroUnavailable.status, 503);
+      assert.equal((await heroUnavailable.json()).slides, undefined, "An outage does not report default slides as saved content");
+      const testimonialsUnavailable = await fetch(`${base}/api/testimonials`);
+      assert.equal(testimonialsUnavailable.status, 503);
+      assert.equal((await testimonialsUnavailable.json()).reviews, undefined);
+      const clientsUnavailable = await fetch(`${base}/api/clients`);
+      assert.equal(clientsUnavailable.status, 503);
+      assert.equal((await clientsUnavailable.json()).clients, undefined);
+      const blogsUnavailable = await fetch(`${base}/api/blogs`);
+      assert.equal(blogsUnavailable.status, 503);
+      assert.equal((await blogsUnavailable.json()).posts, undefined);
+      const seoUnavailable = await fetch(`${base}/api/seo/routes`);
+      assert.equal(seoUnavailable.status, 503);
+      assert.equal((await fetch(base)).status, 503);
     });
   } finally {
     if (server && server.exitCode === null) {

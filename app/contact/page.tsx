@@ -1,10 +1,11 @@
 "use client";
 
+import OptimizedImg from "@/components/OptimizedImg";
 import React, { useState, useRef, useEffect } from 'react';
 import { DEFAULT_CONTACT_MAP, REQUIREMENT_TYPES, type ContactMap } from '@/lib/contact-shared';
-import { motion, AnimatePresence, useScroll, useSpring, Variants } from 'framer-motion';
-import { 
-  MapPin, Phone, Clock, CheckCircle2, 
+import { m as motion, AnimatePresence, useScroll, useSpring, Variants } from "framer-motion";
+import {
+  MapPin, Phone, Clock, CheckCircle2,
   ShieldCheck,
   ChevronDown, Building2,
   Headphones, ExternalLink
@@ -66,26 +67,26 @@ const ContactPage = () => {
   // Animation Variants
   const fadeInUp: Variants = {
     hidden: { opacity: 0, y: 30 },
-    visible: { 
-      opacity: 1, 
-      y: 0, 
-      transition: { duration: 0.6, ease: "easeOut" } 
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.6, ease: "easeOut" }
     }
   };
 
   return (
     <div ref={containerRef} className="min-h-screen overflow-x-hidden bg-[#f4f7f9] px-4 pb-16 pt-32 font-sans selection:bg-[#7c3aed] selection:text-white md:px-10 md:pb-20 md:pt-40">
-      
+
       {/* Scroll Progress Bar */}
-      <motion.div 
-        className="fixed top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-purple-600 via-orange-500 to-purple-600 z-[100] origin-left" 
-        style={{ scaleX }} 
+      <motion.div
+        className="fixed top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-purple-600 via-orange-500 to-purple-600 z-[100] origin-left"
+        style={{ scaleX }}
       />
 
       <div className="max-w-7xl mx-auto">
-        
+
         {/* SECTION 1: MAIN CONTACT CARD */}
-        <motion.div 
+        <motion.div
           initial="hidden"
           animate="visible"
           variants={fadeInUp}
@@ -93,13 +94,13 @@ const ContactPage = () => {
         >
           {/* LEFT SIDE: Image & Info Cards */}
           <div className="relative h-80 lg:h-auto overflow-hidden bg-gray-200">
-            <img 
-              src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&q=80" 
-              alt="Premium Interior Windows" 
+            <OptimizedImg
+              src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&q=80"
+              alt="Premium Interior Windows"
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-black/20 z-10" />
-            
+
             {/* Floating Info Cards */}
             <div className="absolute left-8 top-1/2 -translate-y-1/2 z-20 bg-white/90 backdrop-blur-xl p-8 rounded-[30px] shadow-xl hidden md:flex flex-col gap-8 w-72 border border-white/50">
               {[
@@ -124,7 +125,7 @@ const ContactPage = () => {
           <div className="relative flex flex-col justify-center bg-white p-6 sm:p-8 md:p-12 xl:p-16">
             {/* Floating Brand Badge */}
             <div className="absolute -right-4 top-10 hidden lg:block z-30">
-               <motion.div 
+               <motion.div
                  animate={{ y: [0, -10, 0] }}
                  transition={{ repeat: Infinity, duration: 4 }}
                  className="bg-gradient-to-br from-orange-500 to-orange-600 p-6 rounded-[30px] shadow-xl text-white font-black rotate-6 border-4 border-white/20"
@@ -162,7 +163,7 @@ const ContactPage = () => {
                       <textarea id="contact-message" name="message" required maxLength={5000} disabled={isSubmitting} rows={3} className="w-full p-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:border-purple-500 focus:bg-white outline-none transition-all resize-none text-sm" placeholder="Project details..." />
                     </div>
                     {submitError && <p role="alert" className="md:col-span-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{submitError}</p>}
-                    <motion.button 
+                    <motion.button
                       type="submit"
                       disabled={isSubmitting}
                       whileHover={{ scale: 1.02 }}
@@ -188,7 +189,7 @@ const ContactPage = () => {
         </motion.div>
 
         {/* SECTION 2: MAP & SHOWROOM */}
-        <motion.div 
+        <motion.div
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
@@ -207,12 +208,12 @@ const ContactPage = () => {
             </a>
           </div>
           <div className="h-[320px] md:h-[450px] md:w-2/3">
-            <iframe 
+            <iframe
               src={contactMap.mapUrl}
-              className="w-full h-full border-0 grayscale hover:grayscale-0 transition-all duration-700" 
+              className="w-full h-full border-0 grayscale hover:grayscale-0 transition-all duration-700"
               title="Window King location"
               allowFullScreen
-              loading="lazy" 
+              loading="lazy"
               referrerPolicy="strict-origin-when-cross-origin"
             />
           </div>
@@ -225,7 +226,7 @@ const ContactPage = () => {
             { id: 't2', icon: Building2, title: "Expert Installation", color: "text-orange-500" },
             { id: 't3', icon: Headphones, title: "Dependable Service", color: "text-purple-600" }
           ].map((card) => (
-            <motion.div 
+            <motion.div
               key={card.id}
               whileHover={{ y: -10 }}
               className="group rounded-2xl border border-gray-100 bg-white p-8 text-center shadow-sm md:rounded-[40px] md:p-12 md:text-left"

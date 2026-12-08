@@ -1,0 +1,27 @@
+.content { color: #4b5563; font-size: 1rem; line-height: 2; overflow-wrap: anywhere; }
+.content p { margin: 1em 0; }
+.content > p:first-child { margin-top: 0; font-size: 1.125rem; }
+.content h2, .content h3, .content h4 { color: #362a71; font-weight: 800; line-height: 1.4; margin: 1.8em 0 .6em; }
+.content h2 { font-size: 1.5rem; }
+.content h3 { font-size: 1.25rem; }
+.content h4 { font-size: 1.125rem; }
+.content ul { list-style: disc; padding-left: 1.8em; margin: 1em 0; }
+.content ol { list-style: decimal; padding-left: 1.8em; margin: 1em 0; }
+.content li > p { margin: .25em 0; }
+.content strong, .content b { font-weight: 700; }
+.content em, .content i { font-style: italic; }
+.content a { color: #362a71; text-decoration: underline; text-underline-offset: 3px; }
+.content blockquote { border-left: 4px solid #f85a21; background: #f7f6fb; margin: 1.5em 0; padding: .5em 1.25em; font-style: italic; }
+.content hr { border-top: 1px solid #d1d5db; margin: 2em 0; }
+.content code { border-radius: 4px; background: #f3f4f6; padding: .15em .35em; font-family: monospace; }
+.content pre { overflow-x: auto; border-radius: 10px; background: #1e1938; color: #fff; padding: 1.2em; white-space: pre-wrap; margin: 1.5em 0; }
+.content pre code { background: transparent; padding: 0; color: inherit; }
+.content img { max-width: 100%; max-height: 640px; height: auto; object-fit: contain; display: block; margin: 1.5em auto; border-radius: 10px; }
+.content table { border-collapse: collapse; width: 100%; table-layout: fixed; margin: 1.5em 0; }
+.content th, .content td { border: 1px solid #cbd5e1; padding: .6em; vertical-align: top; min-width: 60px; position: relative; }
+.content th { background: #f0edf8; font-weight: 700; color: #362a71; }
+.content :global(.tiptap) { min-height: 360px; padding: 1.25rem; outline: none; }
+.content :global(.tiptap p.is-editor-empty:first-child::before) { content: attr(data-placeholder); float: left; height: 0; pointer-events: none; color: #9ca3af; }
+.content :global(.selectedCell) { background: #ede9fe; }
+.content :global(.column-resize-handle) { position: absolute; right: -2px; top: 0; bottom: 0; width: 4px; background: #f85a21; pointer-events: none; }
+.content :global(.resize-cursor) { cursor: col-resize; }

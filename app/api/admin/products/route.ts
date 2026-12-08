@@ -1,3 +1,4 @@
+import { SeoConflictError } from "@/lib/seo-store";
 import { NextResponse } from "next/server";
 import { readAdminSession } from "@/lib/admin-auth";
 import { catalogSettings, createCatalogCategory } from "@/lib/catalog-store";
@@ -25,5 +26,5 @@ export async function POST(request: Request) {
     const saved = await createCatalogCategory(category, session.username);
     if (!saved) return NextResponse.json({ message: "This category URL already exists. Choose a different slug." }, { status: 409, headers });
     return NextResponse.json(saved, { status: 201, headers });
-  } catch { return NextResponse.json({ message: "Unable to create this product category." }, { status: 503, headers }); }
+  } catch (error) { return NextResponse.json({ message: error instanceof SeoConflictError ? error.message : "Unable to create this product category." }, { status: error instanceof SeoConflictError ? 409 : 503, headers }); }
 }

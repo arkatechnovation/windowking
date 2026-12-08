@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { seoMetadata } from "@/lib/seo-metadata";
 import { notFound } from "next/navigation";
 import MarketingPage from "@/components/MarketingPage";
 import { standalonePages } from "@/lib/page-content";
@@ -17,10 +18,10 @@ export async function generateMetadata({
     return {};
   }
 
-  return {
+  return seoMetadata(`/${slug}`, {
     title: content.title,
     description: content.description,
-  };
+  });
 }
 
 export async function generateStaticParams() {

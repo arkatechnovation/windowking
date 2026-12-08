@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import Image from "@/components/SiteImage";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { projectCategories, type ProjectCategory } from "@/lib/projects";
 
@@ -85,7 +85,7 @@ export function ProjectCategoryPage({ project }: { project: ProjectCategory }) {
               <p className="text-xs font-bold uppercase tracking-[0.3em] text-[#F85A21]">
                 Project Images
               </p>
-              
+
             </div>
             <p className="max-w-md text-sm leading-6 text-gray-500">
               Real Window King project visuals for design, finish, and space

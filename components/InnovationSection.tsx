@@ -1,10 +1,11 @@
 "use client";
+import OptimizedImg from "@/components/OptimizedImg";
 import React from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { MoveRight } from "lucide-react";
 
-const MotionLink = motion(Link);
+const MotionLink = motion.create(Link);
 
 export default function InnovationSection() {
   const innovations = [
@@ -13,7 +14,7 @@ export default function InnovationSection() {
       desc: "Built to withstand extreme heat, heavy rain, and UV rays.",
       img: "/images/home-page-img/quality5.png",
       // Desktop par ye box bada dikhega
-      size: "h-[300px] sm:h-[360px] md:col-span-2 md:row-span-2 md:h-full", 
+      size: "h-[300px] sm:h-[360px] md:col-span-2 md:row-span-2 md:h-full",
     },
     {
       title: "Rain Track System",
@@ -38,7 +39,7 @@ export default function InnovationSection() {
   return (
     <section className="flex w-full flex-col justify-center overflow-hidden bg-white pb-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 w-full h-full flex flex-col">
-        
+
         {/* Header */}
         <div className="mb-8 flex shrink-0 flex-col items-start justify-between gap-4 md:flex-row md:items-end">
           <motion.div
@@ -51,7 +52,7 @@ export default function InnovationSection() {
               Quality & <span className="text-gray-400">Innovations</span>
             </h2>
           </motion.div>
-          
+
           <MotionLink
             href="/innovation"
             whileHover={{ scale: 1.05 }}
@@ -71,18 +72,18 @@ export default function InnovationSection() {
               transition={{ delay: index * 0.1 }}
               className={`relative group overflow-hidden  bg-gray-100 border border-gray-50 shadow-sm ${item.size}`}
             >
-              {/* 'object-cover' ensures the image fills the fixed-size box 
+              {/* 'object-cover' ensures the image fills the fixed-size box
                   without stretching, no matter its original aspect ratio.
               */}
-              <img 
-                src={item.img} 
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
+              <OptimizedImg
+                src={item.img}
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 alt={item.title}
               />
 
               {/* Gradient Overlay for Text Visibility */}
               <div className="absolute inset-0 bg-gradient-to-t from-[#362A71]/80 via-transparent to-transparent opacity-70 group-hover:opacity-90 transition-opacity" />
-              
+
               <div className="absolute bottom-0 left-0 p-6 md:p-8 w-full z-10">
                 <h3 className="text-white text-lg md:text-xl font-black mb-1 uppercase tracking-tight">
                   {item.title}

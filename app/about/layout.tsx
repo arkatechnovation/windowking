@@ -1,7 +1,8 @@
 // app/about/layout.tsx (SEO Optimized)
 import { Metadata } from "next";
+import { seoMetadataForRequest } from "@/lib/seo-metadata";
 
-export const metadata: Metadata = {
+const defaultMetadata: Metadata = {
   title: "About Window King | uPVC Glass Window Manufacturer in Puri",
   description: "Learn about WINDOW KING PRIVATE LIMITED, established in 2021 and known in Puri for quality uPVC glass windows and dependable service.",
   alternates: { canonical: "https://windowking.in/about" },
@@ -11,6 +12,8 @@ export const metadata: Metadata = {
     images: ["/og-about.jpg"],
   },
 };
+
+export async function generateMetadata() { return seoMetadataForRequest(defaultMetadata); }
 
 export default function AboutLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

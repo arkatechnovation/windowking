@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import {
   ShieldCheck,
   Truck,
@@ -55,7 +55,7 @@ export default function ServiceHub() {
       <div
         className="absolute inset-0 -z-20 bg-cover bg-center bg-fixed"
         style={{
-          backgroundImage: "url('/images/pexels-pixabay-247763.jpg')",
+          backgroundImage: "url('/images/pexels-pixabay-247763.webp')",
         }}
       />
       <div className="absolute inset-0 -z-10 bg-white/40" />

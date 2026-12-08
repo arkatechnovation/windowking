@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
-import { motion } from "framer-motion";
+import Image from "@/components/SiteImage";
+import { m as motion } from "framer-motion";
 import { ArrowRight, Building2, Home, Images, ShieldCheck } from "lucide-react";
 import { useProjectCategories } from "./ProjectCategoriesProvider";
 

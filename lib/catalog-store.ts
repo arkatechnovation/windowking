@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { adminDatabase } from "./mongodb";
 import { DEFAULT_CATALOG, type CatalogCategory, type CatalogSettings } from "./catalog-shared";
+import { assertSeoPathsAvailable } from "./seo-store";
 
 type CatalogRecord = { _id: string; category: CatalogCategory; revision: number; createdAt: Date; updatedAt: Date; updatedBy: string; deleted?: boolean; deletedAt?: Date };
 
@@ -22,6 +23,7 @@ export const publicCatalog = cache(async () => {
 });
 
 export async function createCatalogCategory(category: CatalogCategory, username: string): Promise<CatalogSettings | null> {
+  await assertSeoPathsAvailable([`/products/${category.slug}`, ...category.products.map((product) => `/products/${category.slug}/${product.slug}`)]);
   const db = await adminDatabase();
   try {
     const now = new Date();
@@ -34,6 +36,7 @@ export async function createCatalogCategory(category: CatalogCategory, username:
 }
 
 export async function saveCatalogCategory(category: CatalogCategory, revision: number, username: string): Promise<CatalogSettings | null> {
+  await assertSeoPathsAvailable([`/products/${category.slug}`, ...category.products.map((product) => `/products/${category.slug}/${product.slug}`)]);
   const db = await adminDatabase();
   try {
     const saved = await db.collection<CatalogRecord>("product_categories").findOneAndUpdate({ _id: category.slug, revision, deleted: { $ne: true } }, { $set: { category, updatedAt: new Date(), updatedBy: username }, $setOnInsert: { createdAt: new Date() }, $inc: { revision: 1 } }, { upsert: revision === 0 && DEFAULT_CATALOG.some((entry) => entry.slug === category.slug), returnDocument: "after" });

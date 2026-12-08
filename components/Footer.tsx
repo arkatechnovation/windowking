@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/SiteImage";
 import Link from "next/link";
 import { useState } from "react";
 import { DEFAULT_FOOTER, type FooterContent } from "@/lib/footer-shared";
@@ -66,7 +66,7 @@ export default function Footer({ content = DEFAULT_FOOTER }: { content?: FooterC
         {showContacts && <div>
           {headings.contact && <h3 className="text-xl font-black text-[#10004B]">{headings.contact}</h3>}
           <ul className="mt-6 space-y-5">
-            {contacts.map((item) => { const Icon = contactIcons[item.icon]; return <ContactItem key={item.id} icon={<Icon size={22} />} href={item.href}><span className="whitespace-pre-wrap break-words">{item.text}</span></ContactItem>; })}
+            {contacts.map((item) => { const Icon = contactIcons[item.icon]; return <ContactItem key={item.id} icon={<Icon size={22} />} href={item.href} label={item.text.replace(/\s+/g, " ").trim()}><span className="whitespace-pre-wrap break-words">{item.text}</span></ContactItem>; })}
           </ul>
         </div>}
 
@@ -173,16 +173,19 @@ export default function Footer({ content = DEFAULT_FOOTER }: { content?: FooterC
 function ContactItem({
   icon,
   href,
+  label,
   children,
 }: {
   icon: React.ReactNode;
   href: string;
+  label: string;
   children: React.ReactNode;
 }) {
   return (
     <li className="grid grid-cols-[56px_1fr] items-center gap-3">
       <Link
         href={href}
+        aria-label={label}
         className="flex h-12 w-12 items-center justify-center rounded-full bg-[#10004B] text-white transition-colors hover:bg-[#F85A21]"
       >
         {icon}

@@ -2,6 +2,7 @@ import "server-only";
 import sharp from "sharp";
 import { Binary, ObjectId } from "mongodb";
 import { adminDatabase } from "./mongodb";
+import { compressWebp } from "./image-compression.mjs";
 
 export const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 const allowedTypes = new Set(["image/png", "image/jpeg", "image/webp"]);
@@ -37,8 +38,7 @@ export async function storeFooterLogo(request: Request, username: string) {
     const metadata = await image.metadata();
     if (!metadata.format || !["png", "jpeg", "webp"].includes(metadata.format) || !metadata.width || !metadata.height || (metadata.pages || 1) > 1) throw new Error("Unsupported image");
     // Re-encode pixels, remove metadata, preserve transparency, and limit dimensions.
-    data = await image.rotate().resize({ width: 1600, height: 800, fit: "inside", withoutEnlargement: true }).webp({ lossless: true }).toBuffer();
-    if (data.length > 5 * 1024 * 1024) throw new Error("Processed image too large");
+    data = await compressWebp(source, { width: 1600, height: 800, limitInputPixels: 16_000_000, losslessFirst: true });
   } catch {
     throw new LogoUploadError("This image could not be processed. Use a valid, non-animated PNG, JPG, or WebP image up to 16 megapixels.");
   }

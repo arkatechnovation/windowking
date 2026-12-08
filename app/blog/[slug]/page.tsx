@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { seoMetadata } from "@/lib/seo-metadata";
+import Image from "@/components/SiteImage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Calendar, Clock } from "lucide-react";
-import { blogPosts, getBlogPost } from "@/lib/blogs";
+import { publicBlogPost } from "@/lib/blog-store";
+import { blogSummary } from "@/lib/blog-shared";
+import BlogRichContent from "@/components/BlogRichContent";
+export const dynamic = "force-dynamic";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -13,23 +17,20 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const post = getBlogPost(slug);
+  const post = await publicBlogPost(slug);
 
   if (!post) return {};
 
-  return {
+  return seoMetadata(`/blog/${slug}`, {
     title: `${post.title} | Window King Blog`,
     description: post.excerpt,
-  };
+  });
 }
 
-export function generateStaticParams() {
-  return blogPosts.map((post) => ({ slug: post.slug }));
-}
 
 export default async function BlogDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const post = getBlogPost(slug);
+  const post = await publicBlogPost(slug);
 
   if (!post) {
     notFound();
@@ -37,7 +38,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
 
   return (
     <main className="bg-[#f7f7f8] pb-16 md:pb-24">
-      <article className="mx-auto max-w-5xl px-4 py-12 sm:px-6 md:py-16">
+      <article className="mx-auto max-w-5xl px-4 pb-12 pt-32 sm:px-6 md:pb-16 md:pt-40">
         <Link
           href="/blog"
           className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#F85A21] transition-colors hover:text-[#362A71]"
@@ -59,7 +60,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
           <div className="mt-6 flex flex-wrap gap-4 text-xs font-bold text-[#362A71]/60">
             <span className="inline-flex items-center gap-2">
               <Calendar size={14} className="text-[#F85A21]" />
-              {post.date}
+              {blogSummary(post).date}
             </span>
             <span className="inline-flex items-center gap-2">
               <Clock size={14} className="text-[#F85A21]" />
@@ -70,7 +71,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
 
         <div className="relative mt-10 h-[320px] overflow-hidden rounded-xl bg-white shadow-xl md:h-[460px]">
           <Image
-            src={post.image}
+            src={post.image} unoptimized={post.image.startsWith("/api/blogs/images/")}
             alt={post.title}
             fill
             priority
@@ -80,20 +81,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
         </div>
 
         <div className="mt-10 rounded-xl border border-[#362A71]/10 bg-white p-6 shadow-sm md:p-10">
-          <p className="text-lg leading-9 text-gray-700">{post.content.intro}</p>
-
-          <div className="mt-10 space-y-9">
-            {post.content.sections.map((section) => (
-              <section key={section.title}>
-                <h2 className="text-xl font-black uppercase text-[#362A71]">
-                  {section.title}
-                </h2>
-                <p className="mt-3 text-base leading-8 text-gray-600">
-                  {section.body}
-                </p>
-              </section>
-            ))}
-          </div>
+          <BlogRichContent html={post.description} />
 
           <div className="mt-10 rounded-xl bg-[#362A71] p-6 text-white">
             <h2 className="text-xl font-black uppercase">

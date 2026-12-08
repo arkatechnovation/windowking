@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { DEFAULT_FOOTER, type FooterContent } from "@/lib/footer-shared";
 import Footer from "./Footer";
 import FooterMarquee from "./FooterMarquee";
 
-export default function SiteFooter() {
-  const [content, setContent] = useState<FooterContent>(DEFAULT_FOOTER);
+export default function SiteFooter({ initialContent }: { initialContent?: FooterContent }) {
+  const [content, setContent] = useState<FooterContent>(initialContent ?? DEFAULT_FOOTER);
   const pathname = usePathname();
+  const initialLoad = useRef(initialContent !== undefined);
   useEffect(() => {
     const controller = new AbortController();
     async function load() {
@@ -19,7 +20,7 @@ export default function SiteFooter() {
         // Keep the current footer available while the database is unavailable.
       }
     }
-    void load();
+    if (initialLoad.current) initialLoad.current = false; else void load();
     window.addEventListener("focus", load);
     return () => { controller.abort(); window.removeEventListener("focus", load); };
   }, [pathname]);

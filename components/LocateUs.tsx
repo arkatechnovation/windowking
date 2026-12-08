@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m as motion, AnimatePresence } from "framer-motion";
 import { MapPin, Phone, Mail, ChevronRight, Globe, ArrowRight, ArrowLeft } from "lucide-react";
 
 export default function LocateUs() {
@@ -50,21 +50,21 @@ export default function LocateUs() {
 
   return (
     <section className="relative w-full overflow-hidden bg-white py-14 md:py-20">
-      
+
       {/* Animated Floating Background Shapes */}
       <div className="absolute inset-0 z-0 pointer-events-none">
-        <motion.div 
+        <motion.div
           animate={{ scale: [1, 1.2, 1], opacity: [0.03, 0.07, 0.03] }}
           transition={{ duration: 10, repeat: Infinity }}
           className="absolute top-0 left-0 w-full h-full bg-fixed bg-center bg-no-repeat opacity-[0.03]"
-          style={{ backgroundImage: "url('/images/pattern.png')" }} 
+          style={{ backgroundImage: "url('/images/pattern.webp')" }}
         />
         <div className="absolute top-10 left-10 w-96 h-96 bg-[#362A71]/5 rounded-full blur-[100px]" />
         <div className="absolute bottom-10 right-10 w-96 h-96 bg-[#F85A21]/5 rounded-full blur-[100px]" />
       </div>
 
       <div className="max-w-7xl mx-auto px-6 w-full relative z-10">
-        
+
         {/* Header Section */}
         <div className="flex flex-col lg:flex-row justify-between items-center mb-16 gap-8">
           <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} className="text-center lg:text-left">
@@ -73,7 +73,7 @@ export default function LocateUs() {
             </h2>
             <div className="mx-auto mt-4 h-1.5 w-20 rounded-full bg-[#F85A21] lg:mx-0" />
           </motion.div>
-          
+
           <div className="flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:gap-4">
             <button className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#F85A21] px-6 py-3 text-sm font-bold text-white shadow-xl transition-all hover:bg-[#362A71] sm:w-auto sm:px-8">
               <Globe size={18} /> VIRTUAL SHOWROOM
@@ -98,7 +98,7 @@ export default function LocateUs() {
               className="absolute inset-0 w-full h-full"
             >
               {/* Image with Parallax Style */}
-              <div 
+              <div
                 className="h-full w-full bg-cover bg-center md:bg-fixed"
                 style={{ backgroundImage: `url(${sliderImages[currentImg]})` }}
               />
@@ -107,21 +107,21 @@ export default function LocateUs() {
 
           {/* Overlay Overlay */}
           <div className="absolute inset-0 bg-gradient-to-t from-[#362A71]/60 via-transparent to-black/10" />
-          
+
           {/* Slider Controls */}
           <div className="absolute bottom-6 left-0 right-0 flex items-center justify-between px-4 sm:px-6 md:bottom-10 md:px-10">
              <div className="rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-xl font-black text-white shadow-2xl backdrop-blur-md md:px-8 md:py-4 md:text-3xl">
                 <span className="text-[#F85A21]">{currentImg + 1}</span> / 9 <span className="ml-2 hidden text-sm font-light uppercase tracking-widest sm:inline">Studios</span>
              </div>
-             
+
              <div className="flex gap-3">
-                <button 
+                <button
                   onClick={() => setCurrentImg((prev) => (prev - 1 + sliderImages.length) % sliderImages.length)}
                   className="rounded-full bg-white/20 p-3 text-white backdrop-blur-md transition-all hover:bg-[#F85A21] md:p-4"
                 >
                   <ArrowLeft size={24} />
                 </button>
-                <button 
+                <button
                   onClick={() => setCurrentImg((prev) => (prev + 1) % sliderImages.length)}
                   className="rounded-full bg-white/20 p-3 text-white backdrop-blur-md transition-all hover:bg-[#F85A21] md:p-4"
                 >
@@ -134,7 +134,7 @@ export default function LocateUs() {
         {/* Location Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {locations.map((loc, index) => (
-            <motion.div 
+            <motion.div
               key={index}
               whileHover={{ y: -10 }}
               className="group relative rounded-2xl border border-gray-100 bg-white/90 p-6 shadow-xl backdrop-blur-md md:rounded-[2.5rem] md:p-10"
@@ -145,7 +145,7 @@ export default function LocateUs() {
                 </div>
                 <h3 className="text-2xl font-black text-[#362A71] tracking-tight">{loc.city}</h3>
               </div>
-              
+
               <div className="space-y-4 text-sm font-medium text-gray-600">
                 <p className="leading-relaxed min-h-[60px]">{loc.address}</p>
                 <div className="h-[1px] bg-gray-100 w-full my-4" />

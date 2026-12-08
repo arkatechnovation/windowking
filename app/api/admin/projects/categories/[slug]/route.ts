@@ -1,3 +1,4 @@
+import { SeoConflictError } from "@/lib/seo-store";
 import { NextResponse } from "next/server";
 import { readAdminSession } from "@/lib/admin-auth";
 import { deleteProjectCategory, saveProjectCategory } from "@/lib/projects-store";
@@ -25,7 +26,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ slug
     const saved = await saveProjectCategory(project, revision, session.username);
     if (!saved) return NextResponse.json({ message: "This category was changed in another tab or no longer exists. Reload saved content before editing." }, { status: 409, headers });
     return NextResponse.json(saved, { headers });
-  } catch { return NextResponse.json({ message: "Unable to save category changes." }, { status: 503, headers }); }
+  } catch (error) { return NextResponse.json({ message: error instanceof SeoConflictError ? error.message : "Unable to save category changes." }, { status: error instanceof SeoConflictError ? 409 : 503, headers }); }
 }
 
 export async function DELETE(request: Request, { params }: { params: Promise<{ slug: string }> }) {

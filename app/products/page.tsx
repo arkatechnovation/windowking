@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import { seoMetadataForRequest } from "@/lib/seo-metadata";
 import Link from "next/link";
-import Image from "next/image";
+import Image from "@/components/SiteImage";
 import { publicCatalog } from "@/lib/catalog-store";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Products", description: "Explore Window King product categories and window and door systems." };
+export async function generateMetadata() { return seoMetadataForRequest(defaultMetadata); }
+
+const defaultMetadata: Metadata = { title: "Products", description: "Explore Window King product categories and window and door systems." };
 
 export default async function ProductsPage() {
   const categories = await publicCatalog();
