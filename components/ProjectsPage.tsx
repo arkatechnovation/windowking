@@ -3,7 +3,7 @@ import Image from "next/image";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { projectCategories, type ProjectCategory } from "@/lib/projects";
 
-export function ProjectsIndexPage() {
+export function ProjectsIndexPage({ categories = projectCategories }: { categories?: ProjectCategory[] }) {
   return (
     <section className="bg-white py-14 md:py-20">
       <div className="mx-auto w-full max-w-7xl px-6">
@@ -21,10 +21,11 @@ export function ProjectsIndexPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-          {projectCategories.map((project) => (
+          {categories.map((project) => (
             <ProjectCard key={project.slug} project={project} />
           ))}
         </div>
+        {!categories.length && <p className="rounded-lg bg-gray-50 p-8 text-center text-sm text-gray-500">Projects will be added soon.</p>}
       </div>
     </section>
   );
@@ -66,13 +67,14 @@ export function ProjectCategoryPage({ project }: { project: ProjectCategory }) {
           </div>
 
           <div className="relative min-h-[360px] overflow-hidden rounded-lg shadow-2xl md:min-h-[520px]">
-            <Image
+            {project.image ? <Image
               src={project.image}
+              unoptimized={project.image.startsWith("/api/projects/images/")}
               alt={project.title}
               fill
               sizes="(min-width: 1024px) 45vw, 100vw"
               className="absolute inset-0 h-full w-full object-cover"
-            />
+            /> : <div className="absolute inset-0 flex items-center justify-center bg-gray-100 text-sm text-gray-500">Project images coming soon</div>}
             <div className="absolute inset-0 bg-gradient-to-t from-[#362A71]/70 to-transparent" />
           </div>
         </div>
@@ -92,13 +94,14 @@ export function ProjectCategoryPage({ project }: { project: ProjectCategory }) {
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {project.images.slice(0, 6).map((image, index) => (
+            {project.images.map((image, index) => (
               <div
                 key={`${project.slug}-${image}-${index}`}
                 className="relative min-h-[240px] overflow-hidden rounded-lg bg-gray-100 shadow-md sm:min-h-[280px]"
               >
                 <Image
                   src={image}
+                  unoptimized={image.startsWith("/api/projects/images/")}
                   alt={`${project.title} image ${index + 1}`}
                   fill
                   sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
@@ -107,6 +110,7 @@ export function ProjectCategoryPage({ project }: { project: ProjectCategory }) {
               </div>
             ))}
           </div>
+          {!project.images.length && <p className="rounded-lg bg-gray-50 p-8 text-center text-sm text-gray-500">No project images have been added yet.</p>}
         </div>
       </div>
     </section>
@@ -120,13 +124,14 @@ function ProjectCard({ project }: { project: ProjectCategory }) {
       className="group grid min-h-[260px] overflow-hidden rounded-lg bg-[#120d2b] shadow-lg sm:grid-cols-[220px_1fr]"
     >
       <div className="relative min-h-[220px] overflow-hidden">
-        <Image
+        {project.image ? <Image
           src={project.image}
+          unoptimized={project.image.startsWith("/api/projects/images/")}
           alt={project.title}
           fill
           sizes="(min-width: 768px) 220px, 100vw"
           className="object-cover transition-transform duration-700 group-hover:scale-105"
-        />
+        /> : <div className="flex h-full min-h-[220px] items-center justify-center text-sm text-white/50">Images coming soon</div>}
       </div>
       <div className="flex flex-col justify-center p-6">
         <h3 className="text-2xl font-black uppercase text-white">

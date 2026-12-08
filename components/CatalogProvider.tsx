@@ -1,0 +1,25 @@
+"use client";
+
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { DEFAULT_CATALOG, type CatalogCategory } from "@/lib/catalog-shared";
+
+const CatalogContext = createContext<CatalogCategory[]>(DEFAULT_CATALOG);
+export const useCatalog = () => useContext(CatalogContext);
+
+export default function CatalogProvider({ children }: { children: ReactNode }) {
+  const [categories, setCategories] = useState(DEFAULT_CATALOG);
+  const pathname = usePathname();
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const response = await fetch("/api/products", { cache: "no-store", signal: controller.signal });
+        if (response.ok) setCategories((await response.json()).categories);
+      } catch { /* Retain the last available catalogue. */ }
+    }
+    void load(); window.addEventListener("focus", load);
+    return () => { controller.abort(); window.removeEventListener("focus", load); };
+  }, [pathname]);
+  return <CatalogContext.Provider value={categories}>{children}</CatalogContext.Provider>;
+}

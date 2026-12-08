@@ -3,34 +3,10 @@ import React from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import { useCatalog } from "./CatalogProvider";
 
 export default function RangeSection() {
-  const categories = [
-    {
-      title: "uPVC Window and Door Series",
-      href: "/products/upvc",
-      image: "/images/window.png",
-      items: [
-        "uPVC Sliding Window",
-        "uPVC Casement Window",
-        "uPVC Fixed Window",
-        "uPVC Sliding Door",
-        "uPVC Lift And Sliding Door",
-      ],
-    },
-    {
-      title: "Aluminium Window and Door Series",
-      href: "/products/aluminium",
-      image: "/images/istockphoto-547134212-612x612.jpg",
-      items: [
-        "Aluminium Sliding Window",
-        "Aluminium Casement Window",
-        "Aluminium Fixed Window",
-        "Aluminium Sliding Door",
-        "Aluminium Folding Door",
-      ],
-    },
-  ];
+  const categories = useCatalog().map((category) => ({ title: category.title, href: `/products/${category.slug}`, image: category.image || "/windowking.png", items: category.products.slice(0, 5).map((product) => product.title) }));
 
   return (
     <section className="my-6 flex w-full items-center overflow-hidden bg-white py-10 md:my-10 md:min-h-[80vh] md:py-20">
@@ -108,7 +84,7 @@ export default function RangeSection() {
               ))}
             </div>
 
-            <Link href="/products/upvc" className="block w-full rounded-xl bg-[#362A71] py-4 text-center text-sm font-black text-white shadow-lg transition-all hover:bg-[#F85A21]">
+            <Link href="/products" className="block w-full rounded-xl bg-[#362A71] py-4 text-center text-sm font-black text-white shadow-lg transition-all hover:bg-[#F85A21]">
               EXPLORE CATALOGUE
             </Link>
           </motion.div>

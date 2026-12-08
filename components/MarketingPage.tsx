@@ -11,6 +11,7 @@ import {
   Zap,
 } from "lucide-react";
 import { getProductImage, slugifyProduct } from "@/lib/product-shared";
+import type { CatalogCategory, CatalogProduct } from "@/lib/catalog-shared";
 
 export type MarketingMetric = {
   label: string;
@@ -83,23 +84,26 @@ function getVisuals(title: string) {
 
 export default function MarketingPage({
   content,
+  catalogCategory,
 }: {
   content: MarketingPageContent;
+  catalogCategory?: CatalogCategory;
 }) {
   const visuals = getVisuals(content.title);
-  const showProductGrid = content.title.includes("Window and Door Series");
-  const categorySlug = content.title.startsWith("uPVC") ? "upvc" : "aluminium";
-  const windowProducts = content.highlights.filter((item) =>
+  const showProductGrid = Boolean(catalogCategory) || content.title.includes("Window and Door Series");
+  const categorySlug = catalogCategory?.slug || (content.title.startsWith("uPVC") ? "upvc" : "aluminium");
+  const windowProducts = catalogCategory ? catalogCategory.products.filter((item) => item.kind === "window") : content.highlights.filter((item) =>
     item.title.toLowerCase().includes("window") ||
     item.title.toLowerCase().includes("ventilator") ||
     item.title.toLowerCase().includes("awning")
   );
-  const doorProducts = content.highlights.filter((item) =>
+  const doorProducts = catalogCategory ? catalogCategory.products.filter((item) => item.kind === "door") : content.highlights.filter((item) =>
     item.title.toLowerCase().includes("door")
   );
 
   return (
     <div className="min-h-screen bg-[#f7f7f8] pb-16 md:pb-24">
+      {catalogCategory && <section className="mx-auto grid max-w-7xl gap-6 px-4 pt-10 sm:px-6 md:grid-cols-[1.5fr_1fr]"><div><h1 className="text-3xl font-black uppercase text-[#362A71]">{catalogCategory.title}</h1><p className="mt-4 whitespace-pre-wrap text-base leading-8 text-gray-600">{catalogCategory.description}</p></div>{catalogCategory.image && <div className="relative h-48 overflow-hidden rounded-xl"><Image src={catalogCategory.image} alt={catalogCategory.title} fill unoptimized={catalogCategory.image.startsWith("/api/products/images/")} sizes="(min-width: 768px) 35vw, 100vw" className="object-cover" /></div>}</section>}
       {!showProductGrid && (
       <section className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:py-16 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
         <div>
@@ -191,6 +195,7 @@ export default function MarketingPage({
               categorySlug={categorySlug}
             />
           </div>
+          {catalogCategory && <div className="mt-12"><ProductGrid title="Other Products" products={catalogCategory.products.filter((product) => product.kind === "other")} imageOffset={0} categorySlug={categorySlug} />{!catalogCategory.products.length && <p className="rounded-xl bg-white p-8 text-center text-sm text-gray-500">No products in this category yet.</p>}</div>}
         </section>
       ) : (
       <section className="mx-auto mt-12 grid max-w-7xl gap-8 px-4 sm:px-6 md:mt-16 lg:grid-cols-[0.9fr_1.1fr]">
@@ -285,7 +290,7 @@ function ProductGrid({
   categorySlug,
 }: {
   title: string;
-  products: MarketingItem[];
+  products: (MarketingItem & Partial<Pick<CatalogProduct, "slug" | "image">>)[];
   imageOffset: number;
   categorySlug: string;
 }) {
@@ -310,22 +315,23 @@ function ProductGrid({
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {products.map((product, index) => {
           const Icon = icons[index + 2] ?? CheckCircle2;
-          const productImage = getProductImage(index + imageOffset);
+          const productImage = product.image ?? getProductImage(index + imageOffset);
 
           return (
             <Link
-              key={product.title}
-              href={`/products/${categorySlug}/${slugifyProduct(product.title)}`}
+              key={product.slug || product.title}
+              href={`/products/${categorySlug}/${product.slug || slugifyProduct(product.title)}`}
               className="overflow-hidden rounded-xl border border-[#362A71]/8 bg-white shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl"
             >
               <div className="relative h-56 bg-[#f7f7f8]">
-                <Image
+                {productImage ? <Image
                   src={productImage}
+                  unoptimized={productImage.startsWith("/api/products/images/")}
                   alt={product.title}
                   fill
                   sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                   className="object-cover transition-transform duration-700 hover:scale-105"
-                />
+                /> : <div className="flex h-full items-center justify-center text-sm text-gray-400">Image coming soon</div>}
               </div>
               <div className="p-5">
                 <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-[#F85A21] text-white">

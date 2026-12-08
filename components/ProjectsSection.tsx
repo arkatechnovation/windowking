@@ -4,11 +4,12 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowRight, Building2, Home, Images, ShieldCheck } from "lucide-react";
-import { projectCategories } from "@/lib/projects";
+import { useProjectCategories } from "./ProjectCategoriesProvider";
 
 const icons = [Home, Building2, Images, ShieldCheck];
 
 export default function ProjectsSection() {
+  const projectCategories = useProjectCategories();
   return (
     <section className="bg-white py-14 md:py-20">
       <div className="mx-auto w-full max-w-7xl px-6">
@@ -46,13 +47,14 @@ export default function ProjectsSection() {
                 viewport={{ once: true, amount: 0.25 }}
                 className="group relative min-h-[320px] overflow-hidden rounded-lg bg-[#120d2b] shadow-lg"
               >
-                <Image
+                {project.image && <Image
                   src={project.image}
+                  unoptimized={project.image.startsWith("/api/projects/images/")}
                   alt={project.title}
                   fill
                   sizes="(min-width: 768px) 50vw, 100vw"
                   className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
+                />}
                 <div className="absolute inset-0 bg-gradient-to-t from-[#120d2b]/95 via-[#362A71]/55 to-transparent" />
                 <div className="relative z-10 flex h-full min-h-[320px] flex-col justify-end p-6 sm:p-8">
                   <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-[#F85A21] text-white shadow-xl">

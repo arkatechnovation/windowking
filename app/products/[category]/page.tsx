@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import MarketingPage from "@/components/MarketingPage";
-import { productPages } from "@/lib/page-content";
+import { publicCatalog } from "@/lib/catalog-store";
+import { catalogPageContent } from "@/lib/catalog-shared";
+
+export const dynamic = "force-dynamic";
 
 type PageProps = {
   params: Promise<{ category: string }>;
@@ -11,7 +14,7 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { category } = await params;
-  const content = productPages[category];
+  const content = (await publicCatalog()).find((entry) => entry.slug === category);
 
   if (!content) {
     return {};
@@ -23,17 +26,13 @@ export async function generateMetadata({
   };
 }
 
-export async function generateStaticParams() {
-  return Object.keys(productPages).map((category) => ({ category }));
-}
-
 export default async function ProductCategoryPage({ params }: PageProps) {
   const { category } = await params;
-  const content = productPages[category];
+  const content = (await publicCatalog()).find((entry) => entry.slug === category);
 
   if (!content) {
     notFound();
   }
 
-  return <MarketingPage content={content} />;
+  return <MarketingPage content={catalogPageContent(content)} catalogCategory={content} />;
 }

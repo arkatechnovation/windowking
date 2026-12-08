@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import { DEFAULT_CONTACT_MAP, REQUIREMENT_TYPES, type ContactMap } from '@/lib/contact-shared';
 import { motion, AnimatePresence, useScroll, useSpring, Variants } from 'framer-motion';
 import { 
   MapPin, Phone, Clock, CheckCircle2, 
@@ -11,7 +12,25 @@ import {
 
 const ContactPage = () => {
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [contactMap, setContactMap] = useState<ContactMap>(DEFAULT_CONTACT_MAP);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function loadMap() {
+      try {
+        const response = await fetch('/api/contact/map', { cache: 'no-store', signal: controller.signal });
+        if (response.ok) setContactMap(await response.json());
+      } catch {
+        // Keep the existing showroom map available if settings cannot be loaded.
+      }
+    }
+    void loadMap();
+    window.addEventListener('focus', loadMap);
+    return () => { controller.abort(); window.removeEventListener('focus', loadMap); };
+  }, []);
 
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -20,11 +39,28 @@ const ContactPage = () => {
     restDelta: 0.001
   });
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setIsSubmitted(true);
-    // Success message resets after 5 seconds
-    setTimeout(() => setIsSubmitted(false), 5000);
+    if (isSubmitting) return;
+    const form = e.currentTarget;
+    const values = new FormData(form);
+    setIsSubmitting(true);
+    setSubmitError("");
+    try {
+      const response = await fetch('/api/contact/enquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(values)),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Unable to send your enquiry. Please try again.");
+      form.reset();
+      setIsSubmitted(true);
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : "Unable to send your enquiry. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   // Animation Variants
@@ -105,39 +141,40 @@ const ContactPage = () => {
 
                   <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-purple-600 uppercase tracking-widest ml-1">Full Name</label>
-                      <input required className="w-full p-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:border-purple-500 focus:bg-white outline-none transition-all text-sm" placeholder="Rahul Sharma" />
+                      <label htmlFor="contact-name" className="text-[10px] font-bold text-purple-600 uppercase tracking-widest ml-1">Full Name</label>
+                      <input id="contact-name" name="name" autoComplete="name" required maxLength={120} disabled={isSubmitting} className="w-full p-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:border-purple-500 focus:bg-white outline-none transition-all text-sm" placeholder="Rahul Sharma" />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-purple-600 uppercase tracking-widest ml-1">Phone</label>
-                      <input required type="tel" className="w-full p-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:border-orange-500 focus:bg-white outline-none transition-all text-sm" placeholder="+91 ..." />
+                      <label htmlFor="contact-phone" className="text-[10px] font-bold text-purple-600 uppercase tracking-widest ml-1">Phone</label>
+                      <input id="contact-phone" name="phone" autoComplete="tel" required type="tel" maxLength={30} disabled={isSubmitting} className="w-full p-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:border-orange-500 focus:bg-white outline-none transition-all text-sm" placeholder="+91 ..." />
                     </div>
                     <div className="md:col-span-2 space-y-1">
-                      <label className="text-[10px] font-bold text-purple-600 uppercase tracking-widest ml-1">Requirement Type</label>
+                      <label htmlFor="contact-requirement" className="text-[10px] font-bold text-purple-600 uppercase tracking-widest ml-1">Requirement Type</label>
                       <div className="relative">
-                        <select className="w-full p-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:border-purple-500 outline-none appearance-none cursor-pointer text-sm">
-                          <option>uPVC Window and Door Series</option>
-                          <option>Aluminium Window and Door Series</option>
-                          <option>Custom Design</option>
+                        <select id="contact-requirement" name="requirement" required disabled={isSubmitting} className="w-full p-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:border-purple-500 outline-none appearance-none cursor-pointer text-sm">
+                          {REQUIREMENT_TYPES.map((type) => <option key={type}>{type}</option>)}
                         </select>
                         <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" size={18} />
                       </div>
                     </div>
                     <div className="md:col-span-2 space-y-1">
-                      <label className="text-[10px] font-bold text-purple-600 uppercase tracking-widest ml-1">Message</label>
-                      <textarea required rows={3} className="w-full p-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:border-purple-500 focus:bg-white outline-none transition-all resize-none text-sm" placeholder="Project details..." />
+                      <label htmlFor="contact-message" className="text-[10px] font-bold text-purple-600 uppercase tracking-widest ml-1">Message</label>
+                      <textarea id="contact-message" name="message" required maxLength={5000} disabled={isSubmitting} rows={3} className="w-full p-4 bg-gray-50 border-2 border-transparent rounded-2xl focus:border-purple-500 focus:bg-white outline-none transition-all resize-none text-sm" placeholder="Project details..." />
                     </div>
+                    {submitError && <p role="alert" className="md:col-span-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{submitError}</p>}
                     <motion.button 
+                      type="submit"
+                      disabled={isSubmitting}
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
-                      className="md:col-span-2 w-full bg-gradient-to-r from-purple-600 to-purple-800 text-white py-5 rounded-2xl font-black text-lg shadow-xl shadow-purple-200"
+                      className="md:col-span-2 w-full bg-gradient-to-r from-purple-600 to-purple-800 text-white py-5 rounded-2xl font-black text-lg shadow-xl shadow-purple-200 disabled:cursor-wait disabled:opacity-60"
                     >
-                      Submit Details
+                      {isSubmitting ? "Sending..." : "Submit Details"}
                     </motion.button>
                   </form>
                 </motion.div>
               ) : (
-                <motion.div key="success" initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-center py-10">
+                <motion.div key="success" role="status" initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-center py-10">
                   <div className="w-24 h-24 bg-green-50 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
                     <CheckCircle2 size={50} />
                   </div>
@@ -165,13 +202,13 @@ const ContactPage = () => {
               <MapPin size={24} />
               <p className="text-gray-800 font-bold text-sm">Puri, India</p>
             </div>
-            <button className="flex items-center gap-2 text-purple-600 font-bold text-sm hover:underline mt-6">
+            <a href={contactMap.directionsUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-purple-600 font-bold text-sm hover:underline mt-6">
               Get Directions <ExternalLink size={16} />
-            </button>
+            </a>
           </div>
           <div className="h-[320px] md:h-[450px] md:w-2/3">
             <iframe 
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d14255.980432373506!2d86.2260365871582!3d19.986756900000007!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a198b3c05d887ef%3A0xaa7524be0134ee38!2sWindow%20King!5e1!3m2!1sen!2sin!4v1788429245161!5m2!1sen!2sin"
+              src={contactMap.mapUrl}
               className="w-full h-full border-0 grayscale hover:grayscale-0 transition-all duration-700" 
               title="Window King location"
               allowFullScreen

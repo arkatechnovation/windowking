@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProjectCategoryPage } from "@/components/ProjectsPage";
-import { getProjectCategory, projectCategories } from "@/lib/projects";
+import { publicProjectCategories } from "@/lib/projects-store";
+
+export const dynamic = "force-dynamic";
 
 type PageProps = {
   params: Promise<{ category: string }>;
@@ -11,7 +13,7 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { category } = await params;
-  const project = getProjectCategory(category);
+  const project = (await publicProjectCategories()).find((entry) => entry.slug === category);
 
   if (!project) {
     return {};
@@ -23,13 +25,9 @@ export async function generateMetadata({
   };
 }
 
-export function generateStaticParams() {
-  return projectCategories.map((project) => ({ category: project.slug }));
-}
-
 export default async function Page({ params }: PageProps) {
   const { category } = await params;
-  const project = getProjectCategory(category);
+  const project = (await publicProjectCategories()).find((entry) => entry.slug === category);
 
   if (!project) {
     notFound();

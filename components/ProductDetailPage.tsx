@@ -14,29 +14,34 @@ import {
 } from "lucide-react";
 import type { MarketingItem, MarketingPageContent } from "@/components/MarketingPage";
 import { getProductImage, slugifyProduct } from "@/lib/product-shared";
+import type { CatalogProduct } from "@/lib/catalog-shared";
 
 export default function ProductDetailPage({
   category,
   categoryContent,
   product,
   productImage,
+  catalogProduct,
+  materialLabel,
 }: {
   category: string;
   categoryContent: MarketingPageContent;
   product: MarketingItem;
   productImage: string;
+  catalogProduct?: CatalogProduct;
+  materialLabel?: string;
 }) {
-  const material = category === "upvc" ? "uPVC" : "Aluminium";
+  const material = materialLabel || (category === "upvc" ? "uPVC" : "Aluminium");
   const title = product.title.toLowerCase();
-  const isDoor = title.includes("door");
+  const isDoor = catalogProduct ? catalogProduct.kind === "door" : title.includes("door");
   const isSliding = title.includes("sliding");
   const isFixed = title.includes("fixed");
   const isCasement = title.includes("casement");
   const imageSeed = slugifyProduct(product.title).length;
-  const typeLabel = isDoor ? "Door System" : "Window System";
+  const typeLabel = catalogProduct?.kind === "other" ? "Product System" : isDoor ? "Door System" : "Window System";
   const uses = getProductUses({ isDoor, isSliding, isFixed, isCasement });
   const diagramItems = getDiagramItems(material, typeLabel);
-  const galleryImages = [
+  const galleryImages = catalogProduct ? catalogProduct.images : [
     productImage,
     getProductImage(imageSeed + 1),
     getProductImage(imageSeed + 2),
@@ -65,12 +70,12 @@ export default function ProductDetailPage({
           </p>
 
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
-            {[
+            {(catalogProduct ? catalogProduct.features : [
               "Custom size support",
               "Premium finish options",
               "Reliable installation",
               "Built for daily performance",
-            ].map((item) => (
+            ]).map((item) => (
               <div
                 key={item}
                 className="flex items-center gap-3 rounded-xl bg-white p-4 text-sm font-bold text-[#362A71] shadow-sm"
@@ -91,14 +96,15 @@ export default function ProductDetailPage({
         </div>
 
         <div className="relative min-h-[300px] overflow-hidden rounded-2xl bg-white shadow-2xl sm:min-h-[380px] md:min-h-[560px]">
-          <Image
+          {productImage ? <Image
             src={productImage}
+            unoptimized={productImage.startsWith("/api/products/images/")}
             alt={product.title}
             fill
             priority
             sizes="(min-width: 1024px) 50vw, 100vw"
             className="object-cover"
-          />
+          /> : <div className="absolute inset-0 flex items-center justify-center text-sm text-gray-400">Product image coming soon</div>}
           <div className="absolute inset-0 bg-gradient-to-t from-[#362A71]/70 via-transparent to-transparent" />
           <div className="absolute bottom-4 left-4 right-4 rounded-xl bg-white/90 p-4 shadow-xl backdrop-blur-md sm:bottom-5 sm:left-5 sm:right-5 sm:p-5">
             <p className="text-xs font-black uppercase tracking-[0.16em] text-[#F85A21] sm:tracking-[0.25em]">
@@ -171,7 +177,7 @@ export default function ProductDetailPage({
         </div>
       </section>
 
-      <section className="mx-auto mt-12 max-w-7xl px-4 sm:px-6 md:mt-16">
+      {(!catalogProduct || catalogProduct.diagramImages.length > 0) && <section className="mx-auto mt-12 max-w-7xl px-4 sm:px-6 md:mt-16">
         <div className="mb-7">
           <p className="text-xs font-black uppercase tracking-[0.16em] text-[#F85A21] sm:tracking-[0.25em]">
             System Diagram
@@ -182,7 +188,7 @@ export default function ProductDetailPage({
         </div>
 
         <div className="grid gap-5 md:grid-cols-3">
-          {diagramItems.map((item, index) => {
+          {diagramItems.slice(0, catalogProduct ? catalogProduct.diagramImages.length : 3).map((item, index) => {
             const Icon = item.icon;
 
             return (
@@ -192,7 +198,8 @@ export default function ProductDetailPage({
               >
                 <div className="relative h-52 bg-[#f7f7f8]">
                   <Image
-                    src={getProductImage(imageSeed + index + 4)}
+                    src={catalogProduct ? catalogProduct.diagramImages[index] : getProductImage(imageSeed + index + 4)}
+                    unoptimized={Boolean(catalogProduct?.diagramImages[index]?.startsWith("/api/products/images/"))}
                     alt={item.title}
                     fill
                     sizes="(min-width: 768px) 33vw, 100vw"
@@ -215,7 +222,7 @@ export default function ProductDetailPage({
             );
           })}
         </div>
-      </section>
+      </section>}
 
       <section className="mx-auto mt-12 max-w-7xl px-4 sm:px-6 md:mt-16">
         <div className="mb-7">
@@ -235,6 +242,7 @@ export default function ProductDetailPage({
             >
               <Image
                 src={image}
+                unoptimized={image.startsWith("/api/products/images/")}
                 alt={`${product.title} reference ${index + 1}`}
                 fill
                 sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
@@ -243,6 +251,7 @@ export default function ProductDetailPage({
             </div>
           ))}
         </div>
+        {!galleryImages.length && <p className="rounded-xl bg-white p-8 text-center text-sm text-gray-500">No product images have been added yet.</p>}
       </section>
     </main>
   );

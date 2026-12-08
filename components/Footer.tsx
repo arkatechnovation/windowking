@@ -2,79 +2,56 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
+import { DEFAULT_FOOTER, type FooterContent } from "@/lib/footer-shared";
 import {
-  BookOpen,
-  ClipboardList,
   Facebook,
   Instagram,
   Linkedin,
+  Link2,
   Mail,
   MapPin,
   MessageCircle,
   Phone,
   Send,
+  Twitter,
   Youtube,
 } from "lucide-react";
 
-const usefulLinks = [
-  { label: "uPVC Window and Door Series", href: "/products/upvc" },
-  { label: "Aluminium Window and Door Series", href: "/products/aluminium" },
-  { label: "About Us", href: "/about" },
-  { label: "Blogs", href: "/blog" },
-  { label: "Terms & Conditions", href: "/terms" },
-  { label: "Privacy Policy", href: "/privacy" },
-];
+const contactIcons = { location: MapPin, phone: Phone, whatsapp: MessageCircle, email: Mail, link: Link2 };
+const socialIcons = { linkedin: Linkedin, youtube: Youtube, instagram: Instagram, facebook: Facebook, x: Twitter, link: Link2 };
 
-const locationLinks = [
-  "Delhi",
-  "Mumbai",
-  "Bengaluru",
-  "Hyderabad",
-  "Chennai",
-  "Pune",
-  "Ahmedabad",
-  "Noida",
-];
-
-const socialLinks = [
-  { label: "LinkedIn", icon: Linkedin, href: "/contact" },
-  { label: "YouTube", icon: Youtube, href: "/gallery" },
-  { label: "Instagram", icon: Instagram, href: "/gallery" },
-  { label: "Facebook", icon: Facebook, href: "/contact" },
-];
-
-const quickActions = [
-  { label: "Location", icon: MapPin, href: "/contact" },
-  { label: "Brochure", icon: BookOpen, href: "/raw-data" },
-  { label: "Enquiry", icon: ClipboardList, href: "/contact" },
-];
-
-export default function Footer() {
+export default function Footer({ content = DEFAULT_FOOTER }: { content?: FooterContent }) {
+  const [subscriptionMessage, setSubscriptionMessage] = useState("");
+  const { brand, headings, usefulLinks, contacts, subscription, socialLinks, locationLinks } = content;
+  const showBrand = Boolean(brand.logoUrl || brand.description);
+  const showLinks = Boolean(headings.usefulLinks || usefulLinks.length);
+  const showContacts = Boolean(headings.contact || contacts.length);
+  const showSubscription = Boolean(headings.subscribe || subscription.description || subscription.enabled || socialLinks.length);
+  const columns = [showBrand, showLinks, showContacts, showSubscription].filter(Boolean).length;
+  const columnClass = ["", "lg:grid-cols-1", "lg:grid-cols-2", "lg:grid-cols-3", "lg:grid-cols-[1.2fr_0.9fr_1.1fr_1.1fr]"][columns];
   return (
     <footer className="relative overflow-hidden border-t-4 border-[#10004B] bg-[#f7f7f8] text-[#0f2140]">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 py-10 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.2fr_0.9fr_1.1fr_1.1fr] lg:gap-14 lg:py-12">
-        <div>
-          <Link href="/" className="relative block h-28 w-72 sm:h-32 sm:w-80">
+      {columns > 0 && <div className={`mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 py-10 sm:px-6 md:grid-cols-2 ${columnClass} lg:gap-14 lg:py-12`}>
+        {showBrand && <div>
+          {brand.logoUrl && <Link href={brand.logoHref || "/"} className="relative block h-28 w-72 max-w-full sm:h-32 sm:w-80">
             <Image
-              src="/windowking.png"
-              alt="Window King Logo"
+              src={brand.logoUrl}
+              alt={brand.logoAlt}
+              unoptimized={brand.logoUrl.startsWith("https://") || brand.logoUrl.startsWith("/api/footer/logo/")}
               fill
               className="object-contain object-left"
             />
-          </Link>
+          </Link>}
 
-          <p className="mt-8 max-w-xs text-[15px] font-medium leading-7 text-[#111827]">
-            Established in 2021, WINDOW KING PRIVATE LIMITED is a trusted
-            manufacturer and supplier of uPVC glass windows, known in Puri for
-            quality products and dependable service.
-          </p>
-        </div>
+          {brand.description && <p className="mt-8 max-w-xs whitespace-pre-wrap break-words text-[15px] font-medium leading-7 text-[#111827]">{brand.description}</p>}
+        </div>}
 
-        <div>
-          <h3 className="text-xl font-black text-[#10004B]">Useful Links</h3>
+        {showLinks && <div>
+          {headings.usefulLinks && <h3 className="text-xl font-black text-[#10004B]">{headings.usefulLinks}</h3>}
           <ul className="mt-6 space-y-4">
             {usefulLinks.map((link) => (
-              <li key={link.label}>
+              <li key={link.id}>
                 <Link
                   href={link.href}
                   className="text-base font-bold text-[#10004B] transition-colors hover:text-[#F85A21]"
@@ -84,76 +61,64 @@ export default function Footer() {
               </li>
             ))}
           </ul>
-        </div>
+        </div>}
 
-        <div>
-          <h3 className="text-xl font-black text-[#10004B]">Useful Links</h3>
+        {showContacts && <div>
+          {headings.contact && <h3 className="text-xl font-black text-[#10004B]">{headings.contact}</h3>}
           <ul className="mt-6 space-y-5">
-            <ContactItem icon={<MapPin size={24} />} href="/contact">
-             
-              PLOT NO -2121, MAIN ROAD, near UKULEI, CHAKA,
-              <br />
-              Astaranga, Kantapada, Odisha 752109
-            </ContactItem>
-            <ContactItem icon={<Phone size={22} />} href="tel:+917065500903">
-              +91 7065500903
-            </ContactItem>
-            <ContactItem icon={<MessageCircle size={22} />} href="https://wa.me/917065500903">
-              +91 7065500903
-            </ContactItem>
-            <ContactItem icon={<Mail size={22} />} href="mailto:info@windowking.in">
-              info@windowking.in
-            </ContactItem>
+            {contacts.map((item) => { const Icon = contactIcons[item.icon]; return <ContactItem key={item.id} icon={<Icon size={22} />} href={item.href}><span className="whitespace-pre-wrap break-words">{item.text}</span></ContactItem>; })}
           </ul>
-        </div>
+        </div>}
 
-        <div>
-          <h3 className="text-xl font-black text-[#10004B]">Subscribe Now</h3>
-          <p className="mt-6 max-w-xs text-base font-medium leading-7 text-[#111827]">
-            Do not miss our future updates. Get subscribed today!
-          </p>
+        {showSubscription && <div>
+          {headings.subscribe && <h3 className="text-xl font-black text-[#10004B]">{headings.subscribe}</h3>}
+          {subscription.description && <p className="mt-6 max-w-xs whitespace-pre-wrap break-words text-base font-medium leading-7 text-[#111827]">{subscription.description}</p>}
 
-          <form className="mt-7 flex max-w-xs overflow-hidden rounded-full border border-[#10004B]/50 bg-white">
+          {subscription.enabled && <form action={subscription.actionUrl || undefined} method="post" onSubmit={(event) => { if (!subscription.actionUrl) { event.preventDefault(); setSubscriptionMessage("Please contact us to receive updates."); } }} className="mt-7 flex max-w-xs overflow-hidden rounded-full border border-[#10004B]/50 bg-white">
             <input
+              name="email"
+              required
               type="email"
               aria-label="Email address"
-              placeholder="Your mail here"
+              placeholder={subscription.placeholder}
               className="min-w-0 flex-1 bg-transparent px-5 py-3 text-sm outline-none placeholder:text-gray-500"
             />
             <button
               type="submit"
-              aria-label="Subscribe"
+              aria-label={subscription.buttonLabel}
+              title={subscription.buttonLabel}
               className="flex h-12 w-12 items-center justify-center rounded-full bg-[#10004B] text-white transition-colors hover:bg-[#F85A21]"
             >
               <Send size={18} />
             </button>
-          </form>
+          </form>}
+          {subscriptionMessage && subscription.enabled && !subscription.actionUrl && <p role="status" className="mt-3 text-sm">{subscriptionMessage}</p>}
 
-          <div className="mt-7 flex gap-4">
-            {socialLinks.map(({ label, icon: Icon, href }) => (
+          <div className="mt-7 flex flex-wrap gap-4">
+            {socialLinks.map(({ id, label, icon, href }) => { const Icon = socialIcons[icon]; return (
               <Link
-                key={label}
+                key={id}
                 href={href}
                 aria-label={label}
                 className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#1269b0] shadow-sm transition-all hover:-translate-y-1 hover:text-[#F85A21] hover:shadow-md"
               >
                 <Icon size={18} />
               </Link>
-            ))}
+            ); })}
           </div>
-        </div>
-      </div>
+        </div>}
+      </div>}
 
-      <div className="relative z-10 mx-auto max-w-7xl px-5 pb-12 sm:px-6">
-        <h3 className="text-2xl font-black text-[#0f2140]">Location Links</h3>
+      {(headings.locations || locationLinks.length > 0) && <div className="relative z-10 mx-auto max-w-7xl px-5 pb-12 sm:px-6">
+        {headings.locations && <h3 className="text-2xl font-black text-[#0f2140]">{headings.locations}</h3>}
         <div className="mt-6 flex flex-wrap items-center gap-y-4 text-sm font-semibold text-[#10004B]">
           {locationLinks.map((location, index) => (
-            <span key={location} className="flex items-center">
+            <span key={location.id} className="flex items-center">
               <Link
-                href="/contact"
+                href={location.href}
                 className="transition-colors hover:text-[#F85A21]"
               >
-                {location}
+                {location.label}
               </Link>
               {index < locationLinks.length - 1 ? (
                 <span
@@ -164,7 +129,7 @@ export default function Footer() {
             </span>
           ))}
         </div>
-      </div>
+      </div>}
 
       <div
         className="relative bg-[#10004B] px-5 pb-12 pt-20 text-white sm:px-6 md:pb-8 md:pt-12"

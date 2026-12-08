@@ -20,65 +20,19 @@ import {
   MenuItem,
   ProductItem,
 } from "../components/ui/navbar-menu";
-import { productPages, standalonePages } from "@/lib/page-content";
-import { slugifyProduct } from "@/lib/product-shared";
-import { projectCategories } from "@/lib/projects";
+import { standalonePages } from "@/lib/page-content";
+import { useCatalog } from "./CatalogProvider";
+import type { CatalogCategory } from "@/lib/catalog-shared";
+import { useProjectCategories } from "./ProjectCategoriesProvider";
+import type { ProjectCategory } from "@/lib/projects";
 import { blogPosts } from "@/lib/blogs";
 import { cn } from "@/lib/utils";
 
-const productDropdownCards = [
-  {
-    category: "upvc",
-    title: "uPVC Window and Door Series",
-    href: "/products/upvc",
-    src: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c",
-    description:
-      "uPVC sliding, casement, fixed, villa, bay, arch, French, top hung, and door designs.",
-  },
-  {
-    category: "aluminium",
-    title: "Aluminium Window and Door Series",
-    href: "/products/aluminium",
-    src: "https://images.unsplash.com/photo-1502005229762-cf1b2da7c5d6",
-    description:
-      "Aluminium window and door systems for homes, offices, and commercial spaces.",
-  },
-] as const;
-
-function getProductDropdownGroups(category: keyof typeof productPages) {
-  const products = productPages[category].highlights;
-  const productLink = (title: string) =>
-    `/products/${category}/${slugifyProduct(title)}`;
+function getProductDropdownGroups(category: CatalogCategory) {
   const cleanLabel = (title: string) =>
     title.replace(/^uPVC\s+|^Aluminium\s+/i, "");
 
-  return [
-    {
-      title: "Window",
-      items: products
-        .filter((item) => {
-          const title = item.title.toLowerCase();
-          return (
-            title.includes("window") ||
-            title.includes("ventilator") ||
-            title.includes("awning")
-          );
-        })
-        .map((item) => ({
-          label: cleanLabel(item.title),
-          href: productLink(item.title),
-        })),
-    },
-    {
-      title: "Door",
-      items: products
-        .filter((item) => item.title.toLowerCase().includes("door"))
-        .map((item) => ({
-          label: cleanLabel(item.title),
-          href: productLink(item.title),
-        })),
-    },
-  ];
+  return (["window", "door", "other"] as const).map((kind) => ({ title: kind === "other" ? "Other products" : kind === "window" ? "Window" : "Door", items: category.products.filter((product) => product.kind === kind).map((product) => ({ label: cleanLabel(product.title), href: `/products/${category.slug}/${product.slug}` })) })).filter((group) => group.items.length);
 }
 
 type SearchEntry = {
@@ -114,26 +68,6 @@ const searchEntries: SearchEntry[] = [
     group: "Page",
     keywords: `${page.title} ${page.description}`,
   })),
-  ...Object.entries(productPages).flatMap(([category, page]) => [
-    {
-      title: page.title,
-      href: `/products/${category}`,
-      group: "Product Series",
-      keywords: `${page.title} ${page.description}`,
-    },
-    ...page.highlights.map((product) => ({
-      title: product.title,
-      href: `/products/${category}/${slugifyProduct(product.title)}`,
-      group: "Product",
-      keywords: `${product.title} ${product.description} ${page.title}`,
-    })),
-  ]),
-  ...projectCategories.map((project) => ({
-    title: project.title,
-    href: `/projects/${project.slug}`,
-    group: "Project",
-    keywords: `${project.title} ${project.description} ${project.stats.join(" ")}`,
-  })),
   ...blogPosts.map((post) => ({
     title: post.title,
     href: `/blog/${post.slug}`,
@@ -142,12 +76,13 @@ const searchEntries: SearchEntry[] = [
   })),
 ];
 
-function filterSearchEntries(query: string) {
+function filterSearchEntries(query: string, projects: ProjectCategory[], catalog: CatalogCategory[]) {
   const normalizedQuery = query.trim().toLowerCase();
 
   if (!normalizedQuery) return [];
 
-  return searchEntries
+  const products = catalog.flatMap((category) => [{ title: category.title, href: `/products/${category.slug}`, group: "Product Series", keywords: category.description }, ...category.products.map((product) => ({ title: product.title, href: `/products/${category.slug}/${product.slug}`, group: "Product", keywords: `${product.description} ${category.title}` }))]);
+  return [...searchEntries, ...products, ...projects.map((project) => ({ title: project.title, href: `/projects/${project.slug}`, group: "Project", keywords: `${project.title} ${project.description} ${project.stats.join(" ")}` }))]
     .filter((entry) =>
       `${entry.title} ${entry.group} ${entry.keywords}`
         .toLowerCase()
@@ -157,6 +92,8 @@ function filterSearchEntries(query: string) {
 }
 
 export default function Navbar() {
+  const catalog = useCatalog();
+  const projectCategories = useProjectCategories();
   const [isScrolled, setIsScrolled] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -252,15 +189,15 @@ export default function Navbar() {
               item="Products"
               transparent={!isScrolled}
             >
-              <div className="grid w-[min(90vw,1120px)] grid-cols-1 gap-5 p-4 text-sm lg:grid-cols-2 lg:gap-8">
-                {productDropdownCards.map((card) => (
+              <div className="grid max-h-[70vh] w-[min(90vw,1120px)] grid-cols-1 gap-5 overflow-y-auto p-4 text-sm lg:grid-cols-2 lg:gap-8">
+                {catalog.map((card) => (
                   <ProductItem
-                    key={card.category}
-                    title={card.title}
-                    href={card.href}
-                    src={card.src}
+                    key={card.slug}
+                    title={card.navTitle}
+                    href={`/products/${card.slug}`}
+                    src={card.image || "/windowking.png"}
                     description={card.description}
-                    itemGroups={getProductDropdownGroups(card.category)}
+                    itemGroups={getProductDropdownGroups(card)}
                   />
                 ))}
               </div>
@@ -285,31 +222,8 @@ export default function Navbar() {
               item="Projects"
               transparent={!isScrolled}
             >
-              <div className="grid w-[min(76vw,900px)] grid-cols-1 gap-5 p-4 text-sm lg:grid-cols-2 lg:gap-8">
-                <ProductItem
-                  title="Residential Projects"
-                  href="/projects/residential"
-                  src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d"
-                  description="Premium window and door installations for villas, apartments, and modern homes."
-                />
-                <ProductItem
-                  title="Commercial Projects"
-                  href="/projects/commercial"
-                  src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab"
-                  description="Clean aluminium and uPVC solutions for offices, showrooms, and business spaces."
-                />
-                <ProductItem
-                  title="Project Gallery"
-                  href="/projects/gallery"
-                  src="https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3"
-                  description="Explore completed Window King work across styles, spaces, and finishes."
-                />
-                <ProductItem
-                  title="Completed Projects"
-                  href="/projects/completed"
-                  src="https://images.unsplash.com/photo-1600585152915-d208bec867a1"
-                  description="A closer look at finished installations and real spaces transformed by Window King."
-                />
+              <div className="grid max-h-[70vh] w-[min(76vw,900px)] grid-cols-1 gap-5 overflow-y-auto p-4 text-sm lg:grid-cols-2 lg:gap-8">
+                {projectCategories.map((project) => <ProductItem key={project.slug} title={project.navTitle} href={`/projects/${project.slug}`} src={project.image || "/windowking.png"} description={project.description} />)}
               </div>
             </MenuItem>
 
@@ -533,18 +447,8 @@ export default function Navbar() {
                 <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">
                   Solutions
                 </p>
-                <MobileNavLink
-                  href="/products/upvc"
-                  label="uPVC Window and Door Series"
-                  onClick={() => setMobileMenuOpen(false)}
-                  sub
-                />
-                <MobileNavLink
-                  href="/products/aluminium"
-                  label="Aluminium Window and Door Series"
-                  onClick={() => setMobileMenuOpen(false)}
-                  sub
-                />
+                <MobileNavLink href="/products" label="All Products" onClick={() => setMobileMenuOpen(false)} sub />
+                {catalog.map((category) => <MobileNavLink key={category.slug} href={`/products/${category.slug}`} label={category.navTitle} onClick={() => setMobileMenuOpen(false)} sub />)}
               </div>
 
               <div className="space-y-4">
@@ -557,30 +461,7 @@ export default function Navbar() {
                   onClick={() => setMobileMenuOpen(false)}
                   sub
                 />
-                <MobileNavLink
-                  href="/projects/residential"
-                  label="Residential Projects"
-                  onClick={() => setMobileMenuOpen(false)}
-                  sub
-                />
-                <MobileNavLink
-                  href="/projects/commercial"
-                  label="Commercial Projects"
-                  onClick={() => setMobileMenuOpen(false)}
-                  sub
-                />
-                <MobileNavLink
-                  href="/projects/gallery"
-                  label="Project Gallery"
-                  onClick={() => setMobileMenuOpen(false)}
-                  sub
-                />
-                <MobileNavLink
-                  href="/projects/completed"
-                  label="Completed Projects"
-                  onClick={() => setMobileMenuOpen(false)}
-                  sub
-                />
+                {projectCategories.map((project) => <MobileNavLink key={project.slug} href={`/projects/${project.slug}`} label={project.navTitle} onClick={() => setMobileMenuOpen(false)} sub />)}
               </div>
 
               <MobileNavLink
@@ -617,7 +498,9 @@ function SearchBox({
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [isFocused, setIsFocused] = useState(false);
-  const results = filterSearchEntries(query);
+  const projectCategories = useProjectCategories();
+  const catalog = useCatalog();
+  const results = filterSearchEntries(query, projectCategories, catalog);
   const showResults = isFocused && query.trim().length > 0;
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
