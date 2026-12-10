@@ -23,7 +23,7 @@ const defaultMetadata: Metadata = {
   openGraph: {
     title: "Window King",
     description: "Established in 2021, WINDOW KING PRIVATE LIMITED is known in Puri for quality uPVC glass windows and dependable service.",
-    url: "https://yourwebsite.com", // Apni actual domain yahan daalein
+    url: "https://www.windowking.co.in",
     siteName: "Window King",
     locale: "en_US",
     type: "website",

@@ -9,7 +9,8 @@
     "lint": "eslint",
     "admin:create": "node scripts/create-admin.mjs",
     "test:admin": "node --test tests/admin-auth.test.mjs",
-    "test": "node --test tests/admin-auth.test.mjs tests/blog-editor.test.mjs tests/site-search.test.mjs tests/seo-fields.test.mjs tests/image-compression.test.mjs tests/panorama.test.mjs",
+    "test:navbar": "node --test tests/navbar.test.mjs tests/navbar.integration.test.mjs tests/seo-page-layout.test.mjs",
+    "test": "node --test tests/admin-auth.test.mjs tests/blog-editor.test.mjs tests/site-search.test.mjs tests/seo-fields.test.mjs tests/image-compression.test.mjs tests/panorama.test.mjs tests/canonical-url.test.mjs tests/navbar.test.mjs tests/seo-page-layout.test.mjs",
     "images:optimize": "node scripts/optimize-images.mjs && node scripts/localize-images.mjs && node scripts/image-variants.mjs",
     "audit:performance": "node scripts/audit-performance.mjs"
   },

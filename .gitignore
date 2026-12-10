@@ -23,6 +23,7 @@
 /build
 
 # misc
+.htaccess
 .DS_Store
 *.pem
 

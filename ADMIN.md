@@ -27,6 +27,14 @@ Open **Home** in the admin sidebar (`/admin/home`) to manage only hero section s
 
 Uploads accept non-animated PNG, JPG, and WebP up to 5 MB and 24 megapixels, with at most 20 slides. Images are validated and re-encoded as WebP, stored in `hero_images`; slide order lives in `home_hero`. Replaced or discarded image assets are retained for cached references and other drafts. An empty saved list stays empty. The public hero loads saved slides on page load and window focus, retaining the last available slides if loading fails. The existing layout, six-second rotation, transitions, overlay, and showroom button remain unchanged. No other homepage sections are editable through this module.
 
+## Navbar module
+
+Open **Navbar** in the admin sidebar (`/admin/navbar`). Create and publish a page in **SEO**, then choose **Add page** under About Us, Products, Why Window King, or Projects. Select the published website page and enter its **Dropdown display name**. The display name affects only that navigation link; page headings, content, SEO titles and URLs are unchanged. Move links up/down, change their dropdown, or remove them, then choose **Save navbar** to publish to desktop and mobile.
+
+Additional links appear above the existing dropdown items. New links start at the top and can be reordered with Up/Down. Links use stable page IDs and automatically follow URL changes made in SEO. Draft, deleted and unavailable pages are hidden publicly; their saved navbar entries remain available for removal or reassignment. Reload saved links to refresh the page list after creating pages in SEO. Concurrent saves are protected by revision checks. Navbar settings are stored separately in `site_navbar`; no SEO records are modified when saving the navbar. Run `npm run test:navbar` for isolated MongoDB integration coverage and validation tests.
+
+Custom SEO pages use a title banner and a content/image layout. The first image in page content is displayed in the right column and as the banner background; remaining images stay inline. The admin preview uses the same layout. Custom SEO pages have a solid navbar from the first render.
+
 ## Testimonials module
 
 Open **Testimonials** in the admin sidebar (`/admin/testimonials`). Create a review with a name, role/designation, review text, rating (1–5), category, and optional photo. Select **Client testimonials** or **Google reviews** to choose its homepage tab. **Create testimonial** / **Save testimonial** publishes the entry. **Edit** updates it; **Delete** asks for confirmation before removing it. The **Move to category** selector on each saved review publishes a category change immediately. Google reviews are managed manually; choosing this category does not verify or import a review from Google.

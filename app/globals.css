@@ -10,7 +10,8 @@ body {
   background-color: white;
   color: black;
   width: 100%;
-  overflow-x: hidden;
+  /* Clip horizontal overflow without creating a scroll container that traps sticky elements. */
+  overflow-x: clip;
 }
 
 * {

@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useEffect, useId, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import Image from "@/components/SiteImage";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   BookOpen,
   CheckCircle2,
@@ -29,6 +29,7 @@ import { useBlogs } from "./BlogProvider";
 import type { BlogSummary } from "@/lib/blog-shared";
 import { cn } from "@/lib/utils";
 import { searchSiteEntries, type SearchEntry } from "@/lib/site-search";
+import type { NavbarGroup, PublicNavbarItem } from "@/lib/navbar-shared";
 
 function getProductDropdownGroups(category: CatalogCategory) {
   const cleanLabel = (title: string) =>
@@ -77,7 +78,7 @@ function filterSearchEntries(query: string, projects: ProjectCategory[], catalog
   return searchSiteEntries(query, [...searchEntries, ...blogs.map((post) => ({ title: post.title, href: `/blog/${post.slug}`, group: "Blog", keywords: `${post.excerpt} ${post.category}` })), ...products, ...projects.map((project) => ({ title: project.title, href: `/projects/${project.slug}`, group: "Project", keywords: `${project.title} ${project.description} ${project.stats.join(" ")}` }))]);
 }
 
-export default function Navbar({ solid = false }: { solid?: boolean }) {
+export default function Navbar({ solid = false, initialItems }: { solid?: boolean; initialItems?: PublicNavbarItem[] }) {
   const catalog = useCatalog();
   const projectCategories = useProjectCategories();
   const [hasScrolled, setIsScrolled] = useState(false);
@@ -86,6 +87,28 @@ export default function Navbar({ solid = false }: { solid?: boolean }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [enquirySubmitted, setEnquirySubmitted] = useState(false);
+  const [navbarItems, setNavbarItems] = useState<PublicNavbarItem[]>(initialItems ?? []);
+  const pathname = usePathname();
+  const initialNavbarLoad = useRef(initialItems !== undefined);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const response = await fetch("/api/navbar", { cache: "no-store", signal: controller.signal });
+        if (response.ok) setNavbarItems((await response.json()).items);
+      } catch { /* Keep the last available navbar links. */ }
+    }
+    if (initialNavbarLoad.current) initialNavbarLoad.current = false; else void load();
+    window.addEventListener("focus", load);
+    return () => { controller.abort(); window.removeEventListener("focus", load); };
+  }, [pathname]);
+
+  function extraLinks(group: NavbarGroup, mobile = false) {
+    return navbarItems.filter((item) => item.group === group).map((item) => mobile
+      ? <MobileNavLink key={item.id} href={item.href} label={item.label} onClick={() => setMobileMenuOpen(false)} sub />
+      : <HoveredLink key={item.id} href={item.href}>{item.label}</HoveredLink>);
+  }
 
   useEffect(() => {
     const handleScroll = () => {
@@ -157,7 +180,8 @@ export default function Navbar({ solid = false }: { solid?: boolean }) {
               item="About Us"
               transparent={!isScrolled}
             >
-              <div className="flex flex-col space-y-4 p-2 text-sm">
+              <div className="flex max-h-[70vh] flex-col space-y-4 overflow-y-auto p-2 text-sm">
+                {extraLinks("about")}
                 <HoveredLink href="/about/profile">Company Profile</HoveredLink>
                 <HoveredLink href="/about/factsheet">
                   Corporate Factsheet
@@ -177,6 +201,7 @@ export default function Navbar({ solid = false }: { solid?: boolean }) {
               transparent={!isScrolled}
             >
               <div className="grid max-h-[70vh] w-[min(90vw,1120px)] grid-cols-1 gap-5 overflow-y-auto p-4 text-sm lg:grid-cols-2 lg:gap-8">
+                {navbarItems.some((item) => item.group === "products") && <div className="col-span-full flex flex-col space-y-4 border-b border-gray-100 pb-4">{extraLinks("products")}</div>}
                 {catalog.map((card) => (
                   <ProductItem
                     key={card.slug}
@@ -196,7 +221,8 @@ export default function Navbar({ solid = false }: { solid?: boolean }) {
               item="Why Window King"
               transparent={!isScrolled}
             >
-              <div className="flex flex-col space-y-4 p-2 text-sm text-[#362A71]">
+              <div className="flex max-h-[70vh] flex-col space-y-4 overflow-y-auto p-2 text-sm text-[#362A71]">
+                {extraLinks("why")}
                 <HoveredLink href="/quality">Quality Standards</HoveredLink>
                 <HoveredLink href="/innovation">Innovation Lab</HoveredLink>
                 <HoveredLink href="/service">After Sales Service</HoveredLink>
@@ -210,9 +236,14 @@ export default function Navbar({ solid = false }: { solid?: boolean }) {
               transparent={!isScrolled}
             >
               <div className="grid max-h-[70vh] w-[min(76vw,900px)] grid-cols-1 gap-5 overflow-y-auto p-4 text-sm lg:grid-cols-2 lg:gap-8">
+                {navbarItems.some((item) => item.group === "projects") && <div className="col-span-full flex flex-col space-y-4 border-b border-gray-100 pb-4">{extraLinks("projects")}</div>}
                 {projectCategories.map((project) => <ProductItem key={project.slug} title={project.navTitle} href={`/projects/${project.slug}`} src={project.image || "/windowking.png"} description={project.description} />)}
               </div>
             </MenuItem>
+
+            <DesktopLink href="/blog" isScrolled={isScrolled}>
+              Blog
+            </DesktopLink>
 
             <DesktopLink href="/contact" isScrolled={isScrolled}>
               Contact Us
@@ -398,6 +429,7 @@ export default function Navbar({ solid = false }: { solid?: boolean }) {
                 <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">
                   About Window King
                 </p>
+                {extraLinks("about", true)}
                 <MobileNavLink
                   href="/about/profile"
                   label="Company Profile"
@@ -434,14 +466,24 @@ export default function Navbar({ solid = false }: { solid?: boolean }) {
                 <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">
                   Solutions
                 </p>
+                {extraLinks("products", true)}
                 <MobileNavLink href="/products" label="All Products" onClick={() => setMobileMenuOpen(false)} sub />
                 {catalog.map((category) => <MobileNavLink key={category.slug} href={`/products/${category.slug}`} label={category.navTitle} onClick={() => setMobileMenuOpen(false)} sub />)}
+              </div>
+
+              <div className="space-y-4">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Why Window King</p>
+                {extraLinks("why", true)}
+                <MobileNavLink href="/quality" label="Quality Standards" onClick={() => setMobileMenuOpen(false)} sub />
+                <MobileNavLink href="/innovation" label="Innovation Lab" onClick={() => setMobileMenuOpen(false)} sub />
+                <MobileNavLink href="/service" label="After Sales Service" onClick={() => setMobileMenuOpen(false)} sub />
               </div>
 
               <div className="space-y-4">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">
                   Projects
                 </p>
+                {extraLinks("projects", true)}
                 <MobileNavLink
                   href="/projects"
                   label="All Projects"
@@ -450,6 +492,12 @@ export default function Navbar({ solid = false }: { solid?: boolean }) {
                 />
                 {projectCategories.map((project) => <MobileNavLink key={project.slug} href={`/projects/${project.slug}`} label={project.navTitle} onClick={() => setMobileMenuOpen(false)} sub />)}
               </div>
+
+              <MobileNavLink
+                href="/blog"
+                label="Blog"
+                onClick={() => setMobileMenuOpen(false)}
+              />
 
               <MobileNavLink
                 href="/contact"

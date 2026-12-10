@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { readSeoState } from "@/lib/seo-store";
+import { canonicalRedirect, isPublicPage } from "@/lib/canonical-url";
 
 export async function proxy(request: NextRequest) {
+  const canonical = canonicalRedirect(request.nextUrl, request.headers.get("host") || request.nextUrl.host);
+  if (canonical) return NextResponse.redirect(canonical, 301);
   const pathname = request.nextUrl.pathname;
   const requestHeaders = new Headers(request.headers);
   const incomingSource = requestHeaders.get("x-seo-source");
@@ -11,6 +14,7 @@ export async function proxy(request: NextRequest) {
   requestHeaders.delete("x-seo-source");
   requestHeaders.delete("x-seo-public");
   requestHeaders.delete("x-seo-signature");
+  if (!isPublicPage(pathname) && !/^\/seo-content(?:\/|$)/.test(pathname)) return NextResponse.next({ request: { headers: requestHeaders } });
   if (pathname === "/admin" || pathname.startsWith("/admin/")) return NextResponse.next({ request: { headers: requestHeaders } });
   try {
     const { pages, routingKey } = await readSeoState(false);
@@ -46,4 +50,4 @@ export async function proxy(request: NextRequest) {
   } catch { return new NextResponse("The website is temporarily unavailable. Please try again later.", { status: 503, headers: { "Cache-Control": "no-store" } }); }
 }
 
-export const config = { matcher: ["/((?!api(?:/|$)|_next(?:/|$)|.*\\.[^/]+$).*)"] };
+export const config = { matcher: ["/:path*"] };

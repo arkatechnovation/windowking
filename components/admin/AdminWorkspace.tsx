@@ -23,6 +23,7 @@ export default function AdminWorkspace({ children }: { children: (session: Admin
     { href: "/admin/clients", label: "Clients", description: "Client names and logos", icon: Building2 },
     { href: "/admin/blogs", label: "Blogs", description: "Articles and rich text descriptions", icon: BookOpenText },
     { href: "/admin/seo", label: "SEO", description: "Page URLs and search metadata", icon: Globe },
+    { href: "/admin/navbar", label: "Navbar", description: "Dropdown pages and display names", icon: Menu },
     { href: "/admin/contact", label: "Contact", description: "Enquiries and map location", icon: MessagesSquare },
     { href: "/admin/footer", label: "Footer", description: "Website footer content", icon: PanelsTopLeft },
     { href: "/admin/projects", label: "Projects", description: "Categories and project images", icon: Images },

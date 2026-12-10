@@ -15,7 +15,7 @@ export async function nativeSeoPages(): Promise<SeoPage[]> {
     pages.push({ id: seoId(path), kind: "existing", sourcePath: path, path, title, group, metaTitle, metaDescription, metaKeywords: SITE_KEYWORDS, canonical, content: "", summary: "", published: true, override: false, aliases: [], available: true, saved: false });
   }
   add("/", "Home", "Main pages");
-  for (const [path, title] of [["/about", "About"], ["/about/profile", "Company Profile"], ["/about/factsheet", "Corporate Factsheet"], ["/about/infrastructure", "Infrastructure & Machinery"], ["/about/team", "Team of Experts"], ["/about/mentor", "Our Mentor"]]) add(path, title, "About", `${ABOUT_TITLE} | Window King`, ABOUT_DESCRIPTION, "https://windowking.in/about");
+  for (const [path, title] of [["/about", "About"], ["/about/profile", "Company Profile"], ["/about/factsheet", "Corporate Factsheet"], ["/about/infrastructure", "Infrastructure & Machinery"], ["/about/team", "Team of Experts"], ["/about/mentor", "Our Mentor"]]) add(path, title, "About", `${ABOUT_TITLE} | Window King`, ABOUT_DESCRIPTION);
   add("/contact", "Contact", "Main pages");
   add("/virtual-tour", "Virtual Tour", "Main pages");
   add("/products", "Products", "Main pages", "Products | Window King", "Explore Window King product categories and window and door systems.");

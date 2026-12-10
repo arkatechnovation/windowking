@@ -15,6 +15,7 @@ import { LazyMotion, domAnimation } from "framer-motion";
 export default function AppShell({ children, initialData }: { children: React.ReactNode; initialData: SiteShellData | null }) {
   const pathname = useSitePathname();
   const isVirtualTourPage = pathname === "/virtual-tour";
+  const isSeoPage = pathname.startsWith("/seo-content/");
   const showNonHomeBanner = !pathname.startsWith("/about") && !pathname.startsWith("/seo-content/") && !pathname.startsWith("/blog/");
 
   if (isVirtualTourPage || pathname === "/admin" || pathname.startsWith("/admin/")) {
@@ -26,7 +27,7 @@ export default function AppShell({ children, initialData }: { children: React.Re
     <ProjectCategoriesProvider initialCategories={initialData?.projects}>
       <CatalogProvider initialCategories={initialData?.catalog}>
       <BlogProvider initialPosts={initialData?.blogs}>
-      <Navbar solid={pathname.startsWith("/blog/")} />
+      <Navbar solid={isSeoPage || pathname.startsWith("/blog/")} initialItems={initialData?.navbar} />
       <main>
         {showNonHomeBanner && <NonHomeBanner />}
         {children}

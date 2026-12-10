@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { readSeoState } from "./seo-store";
 import type { SeoRecord } from "./seo-shared";
 import { seoOrigin } from "./seo-origin";
+import { canonicalSeoUrl } from "./canonical-url";
 
 export const seoStateForRequest = cache(() => readSeoState(false));
 function apply(page: SeoRecord | undefined, defaults: Metadata): Metadata {
@@ -20,8 +21,8 @@ export async function seoMetadata(sourcePath: string, defaults: Metadata): Promi
   const { pages } = await seoStateForRequest();
   const page = pages.find((page) => page.sourcePath === sourcePath);
   const metadata = apply(page, defaults);
-  if (sourcePath.startsWith("/blog/")) return { ...metadata, alternates: { ...metadata.alternates, canonical: page?.canonical || new URL(page?.path || sourcePath, await seoOrigin()).href } };
-  return metadata;
+  const canonical = canonicalSeoUrl(page?.canonical || new URL(page?.path || sourcePath, await seoOrigin()).href);
+  return { ...metadata, metadataBase: new URL(await seoOrigin()), alternates: { ...metadata.alternates, canonical } };
 }
 export async function seoMetadataForRequest(defaults: Metadata): Promise<Metadata> {
   const sourcePath = (await headers()).get("x-seo-source");
