@@ -46,6 +46,10 @@ export async function proxy(request: NextRequest) {
         // With skipProxyUrlNormalize, request.url retains the exact origin used
         // by Next's router. nextUrl.clone() would normalize loopback hosts again.
         const target = new URL(request.url); target.pathname = page.sourcePath;
+        // CHANGE: Apache forwards the request as https, but the Node app listens on
+        // plain http. Keep the internal rewrite on http so Next treats it as same-origin
+        // instead of proxying to https://localhost:<port> (which fails with a 500).
+        target.protocol = "http:";
         return NextResponse.rewrite(target, { request: { headers: requestHeaders } });
       }
     } else requestHeaders.set("x-seo-source", pathname);
