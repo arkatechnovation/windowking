@@ -1,5 +1,19 @@
 export const SITE_ORIGIN = "https://www.windowking.co.in";
 
+export function publicRequestUrl(input: string, headers: Headers) {
+  const url = new URL(input);
+  const host = headers.get("host");
+  // Next's URL can contain its bind address behind Apache/Passenger. Only use
+  // our known public hosts when reconstructing the browser-facing redirect URL.
+  if (host && /^(?:www\.)?windowking\.co\.in(?::\d+)?$/i.test(host)) {
+    url.port = "";
+    url.host = host;
+    const protocol = headers.get("x-forwarded-proto")?.split(",")[0].trim().toLowerCase();
+    if (protocol === "https" || protocol === "http") url.protocol = `${protocol}:`;
+  }
+  return url;
+}
+
 export function isPublicPage(pathname: string) {
   return !/^\/(?:api|admin|_next|seo-content|images|panoramas|raw-data|video)(?:\/|$)/i.test(pathname) && !/\.[^/]+$/.test(pathname);
 }

@@ -73,6 +73,28 @@ Manage **Slug / URL path**, **Canonical URL**, **Meta title**, **Meta descriptio
 
 `/sitemap.xml` lists current public URLs (including published SEO pages and changed URLs), excluding drafts, unavailable sources, redirects and protected routes. `/robots.txt` points to the sitemap and disallows admin/API/internal content routes. Set optional `SITE_URL` to the production origin for sitemap/robots and automatic blog canonicals; otherwise their origin comes from the incoming request. Blog canonicals are automatic unless overridden; other pages retain their explicit canonical settings.
 
+### SEO routes behind Apache / Passenger
+
+SEO pages must reach the running Next.js application, using the same MongoDB
+database configured in the admin panel. Apache terminates HTTPS and must overwrite
+`X-Forwarded-Proto` with the original request scheme.
+
+Keep `skipProxyUrlNormalize: true` in `next.config.ts`. SEO rewrites deliberately
+use the original `request.url` so Next keeps loopback rewrites in-process. Using
+`request.nextUrl.clone()` can change `127.0.0.1` to `localhost`, causing Next to
+attempt HTTPS against its internal plain-HTTP port and return a 500 error.
+Public redirects use the known website host without leaking the internal port.
+
+After uploading changes to `next.config.ts`, `proxy.ts`, and `lib/canonical-url.ts`,
+run `npm run build` on the server and restart the Node.js/Passenger application.
+Uploading source files without rebuilding/restarting does not update production.
+Verify the public SEO page itself, including direct loads and navbar navigation;
+the SEO routes API can work even when an internal rewrite fails.
+
+Run `npm run test:seo-proxy` to test custom pages, nested paths, renamed native
+pages, RSC navigation, alias redirects, and private-route protection behind a
+simulated TLS reverse proxy. The test uses a temporary database.
+
 ## Contact module
 
 Open **Contact** in the admin navigation, or go to `/admin/contact` after signing in.

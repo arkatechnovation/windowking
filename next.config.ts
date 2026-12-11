@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_BUILD_DIR || ".next",
   poweredByHeader: false,
   compress: true,
+  // Preserve the server's original loopback host for in-process SEO rewrites.
+  // Otherwise Next normalizes 127.0.0.1 to localhost and may proxy HTTPS back to its HTTP port.
+  skipProxyUrlNormalize: true,
   experimental: { cpus: 2, optimizePackageImports: ["lucide-react", "framer-motion"] },
   async headers() {
     return [{ source: "/:path*.webp", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] }];

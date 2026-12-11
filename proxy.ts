@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { readSeoState } from "@/lib/seo-store";
-import { canonicalRedirect, isPublicPage } from "@/lib/canonical-url";
+import { canonicalRedirect, isPublicPage, publicRequestUrl } from "@/lib/canonical-url";
 
 export async function proxy(request: NextRequest) {
-  const canonical = canonicalRedirect(request.nextUrl, request.headers.get("host") || request.nextUrl.host);
+  const publicUrl = publicRequestUrl(request.url, request.headers);
+  const canonical = canonicalRedirect(publicUrl, request.headers.get("host") || publicUrl.host);
   if (canonical) return NextResponse.redirect(canonical, 301);
   const pathname = request.nextUrl.pathname;
   const requestHeaders = new Headers(request.headers);
@@ -33,7 +34,7 @@ export async function proxy(request: NextRequest) {
     if (page) {
       if (!page.published) return new NextResponse("Page not found", { status: 404, headers: { "X-Robots-Tag": "noindex", "Cache-Control": "no-store" } });
       if (pathname !== page.path) {
-        const target = request.nextUrl.clone(); target.pathname = page.path;
+        const target = new URL(publicUrl); target.pathname = page.path;
         const redirect = NextResponse.redirect(target, 308);
         redirect.headers.set("Cache-Control", "no-store");
         return redirect;
@@ -42,7 +43,9 @@ export async function proxy(request: NextRequest) {
       if (page.sourcePath !== pathname) {
         requestHeaders.set("x-seo-public", page.path);
         requestHeaders.set("x-seo-signature", createHmac("sha256", routingKey).update(`${page.path}\n${page.sourcePath}`).digest("hex"));
-        const target = request.nextUrl.clone(); target.pathname = page.sourcePath;
+        // With skipProxyUrlNormalize, request.url retains the exact origin used
+        // by Next's router. nextUrl.clone() would normalize loopback hosts again.
+        const target = new URL(request.url); target.pathname = page.sourcePath;
         return NextResponse.rewrite(target, { request: { headers: requestHeaders } });
       }
     } else requestHeaders.set("x-seo-source", pathname);
