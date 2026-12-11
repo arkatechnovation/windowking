@@ -10,7 +10,7 @@ export default function RangeSection() {
   const categories = useCatalog().map((category) => ({ title: category.title, href: `/products/${category.slug}`, image: category.image || "/windowking.png", items: category.products.slice(0, 5).map((product) => product.title) }));
 
   return (
-    <section className="my-6 flex w-full items-center overflow-hidden bg-white py-10 md:my-10 md:min-h-[80vh] md:py-20">
+    <section className="mb-6 flex w-full items-center overflow-hidden bg-white pb-10 pt-6 md:mb-10 md:min-h-[80vh] md:pb-20 md:pt-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 relative w-full">
 
         {/* Decorative Text - Subtle Light Version */}
