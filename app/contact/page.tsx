@@ -106,7 +106,7 @@ const ContactPage = () => {
               {[
                 { id: 'loc-1', icon: MapPin, t: "Location", d: "Puri, India", c: "text-purple-600" },
                 { id: 'ph-1', icon: Phone, t: "Support Line", d: "+91 7065500903", c: "text-orange-500" },
-                { id: 'hrs-1', icon: Clock, t: "Visit Hours", d: "9 AM - 7 PM", c: "text-purple-600" }
+                { id: 'hrs-1', icon: Clock, t: "Visit Hours", d: "9:30 AM - 6:30 PM", c: "text-purple-600" }
               ].map((item) => (
                 <div key={item.id} className="flex items-center gap-4 group">
                   <div className={`p-3 bg-gray-50 rounded-2xl ${item.c} group-hover:scale-110 transition-transform`}>

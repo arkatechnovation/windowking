@@ -17,6 +17,7 @@ import { clientSettings } from "@/lib/clients-store";
 import { DEFAULT_HERO_SLIDES } from "@/lib/hero-shared";
 import { DEFAULT_TESTIMONIALS } from "@/lib/testimonials-shared";
 import { DEFAULT_CLIENTS, publicClients } from "@/lib/clients-shared";
+import { homeStructuredData } from "@/lib/home-structured-data";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,10 @@ export default async function Home() {
   const [posts, slides, reviews, clients] = await Promise.all([publicBlogSummaries(), process.env.MONGODB_URI ? heroSettings().then((value) => value.slides) : DEFAULT_HERO_SLIDES, process.env.MONGODB_URI ? testimonialSettings().then((value) => value.reviews) : DEFAULT_TESTIMONIALS, process.env.MONGODB_URI ? clientSettings().then((value) => publicClients(value.clients)) : publicClients(DEFAULT_CLIENTS)]);
   return (
     <main className="w-full flex flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeStructuredData).replace(/</g, "\\u003c") }}
+      />
       {/* Har section apni natural height lega */}
       <HeroBanner initialSlides={slides} />
 
