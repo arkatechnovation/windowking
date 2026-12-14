@@ -60,7 +60,7 @@ export const Menu = ({
   return (
     <nav
       onMouseLeave={() => setActive(null)}
-      className={`relative flex items-center justify-center space-x-4 rounded-full border px-6 py-2.5 shadow-lg backdrop-blur-md transition-all duration-300 2xl:space-x-8 2xl:px-10 2xl:py-3 ${
+      className={`relative flex items-center justify-evenly gap-2 rounded-full border px-3 py-2.5 text-sm shadow-lg backdrop-blur-md transition-all duration-300 min-[1400px]:text-base 2xl:py-3 ${
         transparent
           ? "border-white/20 bg-white/10"
           : "border-gray-50 bg-white/80"

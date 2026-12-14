@@ -135,7 +135,7 @@ export default function Navbar({ solid = false, initialItems }: { solid?: boolea
           : "bg-transparent"
       )}
     >
-      <div className="relative z-10 mx-auto grid max-w-[1400px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-2 sm:grid-cols-[220px_1fr_auto] sm:px-6 lg:grid-cols-[260px_1fr_auto] xl:grid-cols-[300px_1fr_auto]">
+      <div className="relative z-10 mx-auto grid max-w-[1400px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-2 sm:grid-cols-[220px_1fr_auto] sm:px-6 lg:grid-cols-[260px_1fr_auto] xl:grid-cols-[240px_1fr_auto]">
         <Link
           href="/"
           className="relative z-20 col-start-1 block h-14 w-36 shrink-0 self-center sm:row-span-2 sm:h-16 sm:w-44 lg:h-20 lg:w-52 xl:h-24 xl:w-60"
@@ -168,7 +168,7 @@ export default function Navbar({ solid = false, initialItems }: { solid?: boolea
           </a>
         </div>
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-2 z-30 hidden justify-center xl:flex [&>nav]:pointer-events-auto">
+        <div className="relative z-30 col-start-2 row-start-2 hidden xl:block">
           <Menu setActive={setActive} transparent={!isScrolled}>
             <DesktopLink href="/" isScrolled={isScrolled}>
               Home
@@ -635,7 +635,7 @@ function DesktopLink({
     <Link
       href={href}
       className={cn(
-        "whitespace-nowrap px-2 text-[15px] font-bold transition-colors hover:text-[#F85A21]",
+        "whitespace-nowrap font-bold transition-colors hover:text-[#F85A21]",
         isScrolled ? "text-[#362A71]" : "text-white"
       )}
     >

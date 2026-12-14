@@ -65,9 +65,9 @@ export default function ProductDetailPage({
           <p className="mt-8 text-xs font-black uppercase tracking-[0.18em] text-[#F85A21] sm:tracking-[0.3em]">
             <UpvcText text={material} /> {typeLabel}
           </p>
-          <h1 className="mt-4 text-3xl font-black uppercase leading-tight text-[#362A71] sm:text-5xl md:text-6xl">
+          {/* <h1 className="mt-4 text-3xl font-black uppercase leading-tight text-[#362A71] sm:text-5xl md:text-6xl">
             <UpvcText text={product.title} />
-          </h1>
+          </h1> */}
           <div className="mt-6 max-w-2xl text-base leading-8 text-gray-600 md:text-lg">
             {catalogProduct?.shortDescriptionHtml ? (
               <BlogRichContent html={sanitizeBlogHtml(catalogProduct.shortDescriptionHtml)} />
