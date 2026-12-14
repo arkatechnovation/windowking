@@ -3,7 +3,7 @@ import { getProductImage, slugifyProduct } from "./product-shared";
 import type { MarketingPageContent } from "@/components/MarketingPage";
 
 export type CatalogProduct = {
-  slug: string; title: string; description: string; kind: "window" | "door" | "other";
+  slug: string; title: string; description: string; shortDescriptionHtml?: string; longDescription?: string; kind: "window" | "door" | "other";
   image: string; images: string[]; diagramImages: string[]; features: string[];
 };
 export type CatalogCategory = {
@@ -55,7 +55,7 @@ function record(value: unknown, keys: string[]) {
 }
 
 export function validateCatalogProduct(value: unknown): CatalogProduct {
-  const data = record(value, ["slug", "title", "description", "kind", "image", "images", "diagramImages", "features"]);
+  const data = record(value, ["slug", "title", "description", "shortDescriptionHtml", "longDescription", "kind", "image", "images", "diagramImages", "features"]);
   if (!["window", "door", "other"].includes(data.kind as string)) throw new Error("Select Window, Door, or Other as the product type.");
   const gallery = images(data.images, 20);
   const cover = image(data.image, true);
@@ -63,7 +63,7 @@ export function validateCatalogProduct(value: unknown): CatalogProduct {
   if (!Array.isArray(data.features) || data.features.length > 12) throw new Error("Use up to 12 product features.");
   const features = data.features.map((value) => text(value, 160, "a feature"));
   if (new Set(features).size !== features.length) throw new Error("Product features must be unique.");
-  return { slug: catalogSlug(data.slug), title: text(data.title, 160, "a product name"), description: text(data.description, 4000, "a product description", false), kind: data.kind as CatalogProduct["kind"], image: cover, images: gallery, diagramImages: images(data.diagramImages, 3), features };
+  return { slug: catalogSlug(data.slug), title: text(data.title, 160, "a product name"), description: text(data.description, 4000, "a short description", false), ...(data.shortDescriptionHtml ? { shortDescriptionHtml: text(data.shortDescriptionHtml, 20000, "formatted short description", false) } : {}), longDescription: text(data.longDescription ?? "", 20000, "a long description", false), kind: data.kind as CatalogProduct["kind"], image: cover, images: gallery, diagramImages: images(data.diagramImages, 3), features };
 }
 
 export function validateCatalogCategory(value: unknown): CatalogCategory {
@@ -77,4 +77,9 @@ export function validateCatalogCategory(value: unknown): CatalogCategory {
 export function catalogPageContent(category: CatalogCategory): MarketingPageContent {
   const base = productPages[category.slug] || { eyebrow: "Products", primaryCta: { href: "/contact", label: "Get Product Advice" }, metrics: [], pillars: [], highlights: [] };
   return { ...base, title: category.title, description: category.description, highlights: category.products.map((product) => ({ title: product.title, description: product.description })), metrics: base.metrics.map((metric) => metric.label === "Window Designs" ? { ...metric, value: String(category.products.filter((product) => product.kind === "window").length) } : metric.label === "Door Designs" ? { ...metric, value: String(category.products.filter((product) => product.kind === "door").length) } : metric.label === "Material" ? { ...metric, value: category.material } : metric) };
+}
+
+export function productDescriptionHtml(value = "") {
+  if (/^<(p|h[2-4]|ul|ol|blockquote|pre|hr|table)\b/i.test(value)) return value;
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replace(/\r?\n/g, "<br>");
 }

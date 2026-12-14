@@ -14,7 +14,9 @@ import {
 } from "lucide-react";
 import type { MarketingItem, MarketingPageContent } from "@/components/MarketingPage";
 import { getProductImage, slugifyProduct } from "@/lib/product-shared";
-import type { CatalogProduct } from "@/lib/catalog-shared";
+import BlogRichContent from "./BlogRichContent";
+import { sanitizeBlogHtml } from "@/lib/blog-content";
+import { productDescriptionHtml, type CatalogProduct } from "@/lib/catalog-shared";
 import UpvcText from "./UpvcText";
 
 export default function ProductDetailPage({
@@ -66,9 +68,13 @@ export default function ProductDetailPage({
           <h1 className="mt-4 text-3xl font-black uppercase leading-tight text-[#362A71] sm:text-5xl md:text-6xl">
             <UpvcText text={product.title} />
           </h1>
-          <p className="mt-6 max-w-2xl text-base leading-8 text-gray-600 md:text-lg">
-            {product.description}
-          </p>
+          <div className="mt-6 max-w-2xl text-base leading-8 text-gray-600 md:text-lg">
+            {catalogProduct?.shortDescriptionHtml ? (
+              <BlogRichContent html={sanitizeBlogHtml(catalogProduct.shortDescriptionHtml)} />
+            ) : (
+              <p>{product.description}</p>
+            )}
+          </div>
 
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
             {(catalogProduct ? catalogProduct.features : [
@@ -126,12 +132,18 @@ export default function ProductDetailPage({
           <h2 className="mt-3 text-2xl font-black uppercase text-[#362A71] sm:text-3xl">
             About This {typeLabel}
           </h2>
-          <p className="mt-4 text-base leading-8 text-gray-600">
-            {product.description} This {material} solution is planned for clean
-            appearance, practical operation, and dependable fitting on site.
-            Window King can customise sizes, glass options, hardware, and finish
-            details as per project requirement.
-          </p>
+          <div className="mt-4 text-base leading-8 text-gray-600">
+            {catalogProduct?.longDescription ? (
+              <BlogRichContent html={sanitizeBlogHtml(productDescriptionHtml(catalogProduct.longDescription))} />
+            ) : (
+              <p>
+                {product.description} This {material} solution is planned for clean
+                appearance, practical operation, and dependable fitting on site.
+                Window King can customise sizes, glass options, hardware, and finish
+                details as per project requirement.
+              </p>
+            )}
+          </div>
 
           <div className="mt-7 grid gap-3 sm:grid-cols-2">
             {[
