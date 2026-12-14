@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { getProductImage, slugifyProduct } from "@/lib/product-shared";
 import type { CatalogCategory, CatalogProduct } from "@/lib/catalog-shared";
+import UpvcText from "./UpvcText";
 
 export type MarketingMetric = {
   label: string;
@@ -103,15 +104,15 @@ export default function MarketingPage({
 
   return (
     <div className="min-h-screen bg-[#f7f7f8] pb-16 md:pb-24">
-      {catalogCategory && <section className="mx-auto grid max-w-7xl gap-6 px-4 pt-10 sm:px-6 md:grid-cols-[1.5fr_1fr]"><div><h1 className="text-3xl font-black uppercase text-[#362A71]">{catalogCategory.title}</h1><p className="mt-4 whitespace-pre-wrap text-base leading-8 text-gray-600">{catalogCategory.description}</p></div>{catalogCategory.image && <div className="relative h-48 overflow-hidden rounded-xl"><Image src={catalogCategory.image} alt={catalogCategory.title} fill unoptimized={catalogCategory.image.startsWith("/api/products/images/")} sizes="(min-width: 768px) 35vw, 100vw" className="object-cover" /></div>}</section>}
+      {catalogCategory && <section className="mx-auto grid max-w-7xl gap-6 px-4 pt-10 sm:px-6 md:grid-cols-[1.5fr_1fr]"><div><h1 className="text-3xl font-black uppercase text-[#362A71]"><UpvcText text={catalogCategory.title} /></h1><p className="mt-4 whitespace-pre-wrap text-base leading-8 text-gray-600">{catalogCategory.description}</p></div>{catalogCategory.image && <div className="relative h-48 overflow-hidden rounded-xl"><Image src={catalogCategory.image} alt={catalogCategory.title} fill unoptimized={catalogCategory.image.startsWith("/api/products/images/")} sizes="(min-width: 768px) 35vw, 100vw" className="object-cover" /></div>}</section>}
       {!showProductGrid && (
       <section className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:py-16 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
         <div>
           <p className="text-xs font-black uppercase tracking-[0.18em] text-[#F85A21] sm:tracking-[0.3em]">
-            {content.eyebrow}
+            <UpvcText text={content.eyebrow} />
           </p>
           <h2 className="mt-4 text-3xl font-black uppercase leading-tight text-[#362A71] sm:text-4xl md:text-5xl">
-            {content.title}
+            <UpvcText text={content.title} />
           </h2>
           <p className="mt-5 max-w-2xl text-base leading-8 text-gray-600">
             {content.description}
@@ -122,7 +123,7 @@ export default function MarketingPage({
               href={content.primaryCta.href}
               className="inline-flex items-center justify-center gap-2 rounded-full bg-[#F85A21] px-7 py-3 text-sm font-black uppercase text-white transition-colors hover:bg-[#362A71]"
             >
-              {content.primaryCta.label}
+              <UpvcText text={content.primaryCta.label} />
               <ArrowRight size={18} />
             </Link>
             {content.secondaryCta ? (
@@ -130,7 +131,7 @@ export default function MarketingPage({
                 href={content.secondaryCta.href}
                 className="inline-flex items-center justify-center rounded-full border border-[#362A71]/20 px-7 py-3 text-sm font-black uppercase text-[#362A71] transition-colors hover:border-[#F85A21] hover:text-[#F85A21]"
               >
-                {content.secondaryCta.label}
+                <UpvcText text={content.secondaryCta.label} />
               </Link>
             ) : null}
           </div>
@@ -147,10 +148,10 @@ export default function MarketingPage({
           <div className="absolute inset-0 bg-gradient-to-t from-[#362A71]/80 via-transparent to-transparent" />
           <div className="absolute bottom-5 left-5 right-5 rounded-xl border border-white/20 bg-white/90 p-5 shadow-xl backdrop-blur-md">
             <p className="text-xs font-black uppercase tracking-[0.16em] text-[#F85A21] sm:tracking-[0.25em]">
-              {visuals.badge}
+              <UpvcText text={visuals.badge} />
             </p>
             <p className="mt-2 text-base font-black uppercase leading-tight text-[#362A71] sm:text-xl">
-              {visuals.accent}
+              <UpvcText text={visuals.accent} />
             </p>
           </div>
         </div>
@@ -172,7 +173,7 @@ export default function MarketingPage({
                 {metric.value}
               </p>
               <p className="mt-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#F85A21]">
-                {metric.label}
+                <UpvcText text={metric.label} />
               </p>
             </div>
           ))}
@@ -220,7 +221,7 @@ export default function MarketingPage({
                     {String(index + 1).padStart(2, "0")}
                   </p>
                   <h2 className="mt-1 text-xl font-black uppercase tracking-tight">
-                    {pillar.title}
+                    <UpvcText text={pillar.title} />
                   </h2>
                   <p className="mt-2 text-sm leading-7 text-white/72">
                     {pillar.description}
@@ -266,7 +267,7 @@ export default function MarketingPage({
                     <Icon size={20} />
                   </div>
                   <h3 className="text-lg font-black uppercase text-[#362A71]">
-                    {highlight.title}
+                    <UpvcText text={highlight.title} />
                   </h3>
                   <p className="mt-3 text-sm leading-relaxed text-gray-600">
                     {highlight.description}
@@ -304,7 +305,7 @@ function ProductGrid({
             Product Grid
           </p>
           <h2 className="mt-2 text-3xl font-black uppercase text-[#362A71]">
-            {title}
+            <UpvcText text={title} />
           </h2>
         </div>
         <p className="hidden text-sm font-bold uppercase tracking-wider text-[#362A71]/50 sm:block">
@@ -338,7 +339,7 @@ function ProductGrid({
                   <Icon size={20} />
                 </div>
                 <h3 className="text-lg font-black uppercase text-[#362A71]">
-                  {product.title}
+                  <UpvcText text={product.title} />
                 </h3>
                 <p className="mt-3 text-sm leading-relaxed text-gray-600">
                   {product.description}

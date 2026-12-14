@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "@/components/SiteImage";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { projectCategories, type ProjectCategory } from "@/lib/projects";
+import UpvcText from "./UpvcText";
 
 export function ProjectsIndexPage({ categories = projectCategories }: { categories?: ProjectCategory[] }) {
   return (
@@ -135,7 +136,7 @@ function ProjectCard({ project }: { project: ProjectCategory }) {
       </div>
       <div className="flex flex-col justify-center p-6">
         <h3 className="text-2xl font-black uppercase text-white">
-          {project.title}
+          <UpvcText text={project.title} />
         </h3>
         <p className="mt-3 text-sm leading-6 text-white/75">
           {project.description}

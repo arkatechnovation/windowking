@@ -3,6 +3,7 @@
 import Image from "@/components/SiteImage";
 import { useSitePathname } from "./SeoRoutesProvider";
 import { m as motion } from "framer-motion";
+import UpvcText, { formatUpvc } from "./UpvcText";
 
 const bannerContent: Record<
   string,
@@ -65,9 +66,11 @@ const bannerContent: Record<
 };
 
 function toTitleCase(value: string) {
-  return value
-    .replace(/[-_]/g, " ")
-    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+  return formatUpvc(
+    value
+      .replace(/[-_]/g, " ")
+      .replace(/\b\w/g, (letter) => letter.toUpperCase())
+  );
 }
 
 function getBannerContent(pathname: string) {
@@ -122,13 +125,13 @@ export default function NonHomeBanner() {
           className="text-white"
         >
           <p className="text-xs font-black uppercase tracking-[0.18em] text-[#F85A21] sm:tracking-[0.35em]">
-            {content.eyebrow}
+            <UpvcText text={content.eyebrow} />
           </p>
           <h1 className="mt-4 text-3xl font-black uppercase leading-tight sm:mt-5 sm:text-5xl sm:leading-none md:text-6xl">
-            {content.title}
+            <UpvcText text={content.title} />
           </h1>
           <p className="mt-5 max-w-2xl border-l-4 border-[#F85A21] pl-4 text-sm font-medium leading-7 text-white/85 sm:pl-5 md:text-lg md:leading-8">
-            {content.description}
+            <UpvcText text={content.description} />
           </p>
         </motion.div>
 

@@ -4,6 +4,7 @@ import Image from "@/components/SiteImage";
 import Link from "next/link";
 import { ArrowRight, Calendar, Clock } from "lucide-react";
 import { publicBlogSummaries } from "@/lib/blog-store";
+import UpvcText from "@/components/UpvcText";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata() { return seoMetadataForRequest(defaultMetadata); }
@@ -51,7 +52,7 @@ export default async function BlogPage() {
               Featured
             </span>
             <h3 className="mt-5 text-2xl font-black uppercase leading-tight text-[#362A71] md:text-4xl">
-              {featuredPost.title}
+              <UpvcText text={featuredPost.title} />
             </h3>
             <p className="mt-4 text-sm leading-7 text-gray-600 md:text-base">
               {featuredPost.excerpt}
@@ -82,10 +83,10 @@ export default async function BlogPage() {
               </div>
               <div className="p-5">
                 <p className="text-[11px] font-black uppercase tracking-wider text-[#F85A21]">
-                  {post.category}
+                  <UpvcText text={post.category} />
                 </p>
                 <h3 className="mt-3 text-lg font-black uppercase leading-snug text-[#362A71]">
-                  {post.title}
+                  <UpvcText text={post.title} />
                 </h3>
                 <p className="mt-3 text-sm leading-6 text-gray-600">
                   {post.excerpt}

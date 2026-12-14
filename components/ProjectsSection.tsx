@@ -5,6 +5,7 @@ import Image from "@/components/SiteImage";
 import { m as motion } from "framer-motion";
 import { ArrowRight, Building2, Home, Images, ShieldCheck } from "lucide-react";
 import { useProjectCategories } from "./ProjectCategoriesProvider";
+import UpvcText from "./UpvcText";
 
 const icons = [Home, Building2, Images, ShieldCheck];
 
@@ -61,7 +62,7 @@ export default function ProjectsSection() {
                     <Icon size={22} />
                   </div>
                   <h3 className="text-2xl font-black uppercase text-white">
-                    {project.title}
+                    <UpvcText text={project.title} />
                   </h3>
                   <p className="mt-3 max-w-lg text-sm leading-6 text-white/80">
                     {project.description}
@@ -72,7 +73,7 @@ export default function ProjectsSection() {
                         key={stat}
                         className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white"
                       >
-                        {stat}
+                        <UpvcText text={stat} />
                       </span>
                     ))}
                   </div>

@@ -5,6 +5,7 @@ import { m as motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useCatalog } from "./CatalogProvider";
+import UpvcText from "./UpvcText";
 
 export default function RangeSection() {
   const categories = useCatalog().map((category) => ({ title: category.title, href: `/products/${category.slug}`, image: category.image || "/windowking.png", items: category.products.slice(0, 5).map((product) => product.title) }));
@@ -75,7 +76,7 @@ export default function RangeSection() {
                   />
                   <div className="min-w-0">
                     <h3 className="text-sm font-black uppercase leading-snug text-[#362A71]">
-                      {cat.title}
+                      <UpvcText text={cat.title} />
                     </h3>
                     <p className="mt-2 line-clamp-2 text-xs font-semibold leading-5 text-gray-500">
                       {cat.items.join(" | ")}

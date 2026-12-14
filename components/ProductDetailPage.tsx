@@ -15,6 +15,7 @@ import {
 import type { MarketingItem, MarketingPageContent } from "@/components/MarketingPage";
 import { getProductImage, slugifyProduct } from "@/lib/product-shared";
 import type { CatalogProduct } from "@/lib/catalog-shared";
+import UpvcText from "./UpvcText";
 
 export default function ProductDetailPage({
   category,
@@ -57,13 +58,13 @@ export default function ProductDetailPage({
             className="inline-flex items-center gap-2 text-sm font-black uppercase text-[#F85A21]"
           >
             <ArrowLeft size={18} />
-            Back To {material} Products
+            Back To <UpvcText text={material} /> Products
           </Link>
           <p className="mt-8 text-xs font-black uppercase tracking-[0.18em] text-[#F85A21] sm:tracking-[0.3em]">
-            {material} {typeLabel}
+            <UpvcText text={material} /> {typeLabel}
           </p>
           <h1 className="mt-4 text-3xl font-black uppercase leading-tight text-[#362A71] sm:text-5xl md:text-6xl">
-            {product.title}
+            <UpvcText text={product.title} />
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-8 text-gray-600 md:text-lg">
             {product.description}
@@ -108,7 +109,7 @@ export default function ProductDetailPage({
           <div className="absolute inset-0 bg-gradient-to-t from-[#362A71]/70 via-transparent to-transparent" />
           <div className="absolute bottom-4 left-4 right-4 rounded-xl bg-white/90 p-4 shadow-xl backdrop-blur-md sm:bottom-5 sm:left-5 sm:right-5 sm:p-5">
             <p className="text-xs font-black uppercase tracking-[0.16em] text-[#F85A21] sm:tracking-[0.25em]">
-              {categoryContent.title}
+              <UpvcText text={categoryContent.title} />
             </p>
             <p className="mt-2 text-lg font-black uppercase text-[#362A71] sm:text-xl">
               {typeLabel}
@@ -212,7 +213,7 @@ export default function ProductDetailPage({
                 </div>
                 <div className="p-5">
                   <h3 className="text-lg font-black uppercase text-[#362A71]">
-                    {item.title}
+                    <UpvcText text={item.title} />
                   </h3>
                   <p className="mt-3 text-sm leading-6 text-gray-600">
                     {item.description}

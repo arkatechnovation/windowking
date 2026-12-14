@@ -7,6 +7,7 @@ import { ArrowLeft, Calendar, Clock } from "lucide-react";
 import { publicBlogPost } from "@/lib/blog-store";
 import { blogSummary } from "@/lib/blog-shared";
 import BlogRichContent from "@/components/BlogRichContent";
+import UpvcText from "@/components/UpvcText";
 export const dynamic = "force-dynamic";
 
 type PageProps = {
@@ -49,10 +50,10 @@ export default async function BlogDetailPage({ params }: PageProps) {
 
         <header className="mt-8">
           <p className="text-xs font-black uppercase tracking-[0.3em] text-[#F85A21]">
-            {post.category}
+            <UpvcText text={post.category} />
           </p>
           <h1 className="mt-4 text-3xl font-black uppercase leading-tight text-[#362A71] sm:text-4xl md:text-5xl">
-            {post.title}
+            <UpvcText text={post.title} />
           </h1>
           <p className="mt-5 max-w-3xl text-base leading-8 text-gray-600">
             {post.excerpt}
